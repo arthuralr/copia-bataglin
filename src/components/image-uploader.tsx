@@ -14,10 +14,21 @@ export function ImageUploader() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  const uploadToCloudinary = async (file: File): Promise<string> => {
+  const getSignature = async () => {
+    const response = await fetch('/api/sign-image');
+    if (!response.ok) {
+        throw new Error('Failed to get signature');
+    }
+    return response.json();
+  }
+
+  const uploadToCloudinary = async (file: File, signature: string, timestamp: number): Promise<string> => {
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('upload_preset', 'ml_default'); // Replace with your upload preset if needed
+    formData.append('signature', signature);
+    formData.append('timestamp', timestamp.toString());
+    formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
+
 
     const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, {
       method: 'POST',
@@ -25,7 +36,9 @@ export function ImageUploader() {
     });
 
     if (!response.ok) {
-      throw new Error('Failed to upload image to Cloudinary');
+       const errorData = await response.json();
+       console.error("Cloudinary upload failed:", errorData);
+       throw new Error(`Failed to upload image to Cloudinary: ${errorData.error.message}`);
     }
 
     const data = await response.json();
@@ -48,7 +61,8 @@ export function ImageUploader() {
     setIsLoading(true);
 
     try {
-      const cloudinaryUrl = await uploadToCloudinary(file);
+      const { signature, timestamp } = await getSignature();
+      const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
       
       const reader = new FileReader();
       reader.readAsDataURL(file);
@@ -92,10 +106,10 @@ export function ImageUploader() {
       }
 
     } catch (error) {
-      console.error('Error uploading to Cloudinary:', error);
+      console.error('Error uploading image:', error);
       toast({
         title: 'Upload Error',
-        description: 'Could not upload the image.',
+        description: error instanceof Error ? error.message : 'Could not upload the image.',
         variant: 'destructive',
       });
       setIsLoading(false);
