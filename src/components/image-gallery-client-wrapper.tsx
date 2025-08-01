@@ -1,32 +1,44 @@
 'use client';
 
-import { useState } from 'react';
-import useLocalStorage from '@/hooks/use-local-storage';
+import { useState, useEffect } from 'react';
+import { getDatabase, ref, onValue, remove } from "firebase/database";
+import { app } from '@/lib/firebase';
 import type { Image } from '@/types';
 import { ImageUploader } from '@/components/image-uploader';
 import { ImageCard } from '@/components/image-card';
 import { Separator } from '@/components/ui/separator';
 
 export function ImageGalleryClientWrapper() {
-  const [images, setImages] = useLocalStorage<Image[]>('images', []);
+  const [images, setImages] = useState<Image[]>([]);
   const [isClient, setIsClient] = useState(false);
 
-  // This effect will run once on the client, ensuring localStorage is read before rendering the gallery
-  useState(() => {
+  useEffect(() => {
     setIsClient(true);
-  });
-
-  const handleImageUpload = (newImage: Image) => {
-    setImages(prevImages => [newImage, ...prevImages]);
-  };
+    const db = getDatabase(app);
+    const imagesRef = ref(db, 'images');
+    onValue(imagesRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        const imageList = Object.keys(data).map(key => ({
+          id: key,
+          ...data[key]
+        })).sort((a,b) => b.createdAt - a.createdAt);
+        setImages(imageList);
+      } else {
+        setImages([]);
+      }
+    });
+  }, []);
 
   const handleImageDelete = (id: string) => {
-    setImages(prevImages => prevImages.filter(image => image.id !== id));
+    const db = getDatabase(app);
+    const imageRef = ref(db, `images/${id}`);
+    remove(imageRef);
   };
   
   return (
     <div className="space-y-8 mt-12">
-      <ImageUploader onImageUploaded={handleImageUpload} />
+      <ImageUploader />
       <Separator />
       {isClient && images.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
