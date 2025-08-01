@@ -4,7 +4,6 @@ import { useState, useRef, type ChangeEvent } from 'react';
 import { Upload, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { generateImageDescription } from '@/ai/flows/generate-image-description';
 import { getDatabase, ref, push, serverTimestamp } from "firebase/database";
 import { app } from '@/lib/firebase';
 import type { Image } from '@/types';
@@ -64,46 +63,20 @@ export function ImageUploader() {
       const { signature, timestamp } = await getSignature();
       const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
       
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onloadend = async () => {
-        try {
-          const photoDataUri = reader.result as string;
-          const { description, shouldAddDescription } = await generateImageDescription({ photoDataUri });
-
-          const db = getDatabase(app);
-          const imagesRef = ref(db, 'images');
-          
-          const newImage: Omit<Image, 'id' | 'createdAt'> & { createdAt: any } = {
-            src: cloudinaryUrl,
-            description: shouldAddDescription ? description : undefined,
-            createdAt: serverTimestamp()
-          };
-
-          await push(imagesRef, newImage);
-
-          toast({
-              title: "Image Uploaded!",
-              description: shouldAddDescription ? "An AI description was added." : "Your image is now in the gallery.",
-          });
-
-        } catch (error) {
-          console.error('Error during AI or Firebase operation:', error);
-          toast({
-            title: 'Error',
-            description: 'Could not save image details.',
-            variant: 'destructive',
-          });
-        } finally {
-          setIsLoading(false);
-          if(fileInputRef.current) {
-              fileInputRef.current.value = "";
-          }
-        }
+      const db = getDatabase(app);
+      const imagesRef = ref(db, 'images');
+      
+      const newImage: Omit<Image, 'id' | 'createdAt' | 'description'> & { createdAt: any } = {
+        src: cloudinaryUrl,
+        createdAt: serverTimestamp()
       };
-      reader.onerror = () => {
-        throw new Error("Error reading file");
-      }
+
+      await push(imagesRef, newImage);
+
+      toast({
+          title: "Image Uploaded!",
+          description: "Your image is now in the gallery.",
+      });
 
     } catch (error) {
       console.error('Error uploading image:', error);
@@ -112,7 +85,11 @@ export function ImageUploader() {
         description: error instanceof Error ? error.message : 'Could not upload the image.',
         variant: 'destructive',
       });
-      setIsLoading(false);
+    } finally {
+        setIsLoading(false);
+        if(fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
     }
   };
 
@@ -136,7 +113,7 @@ export function ImageUploader() {
         ) : (
           <Upload className="mr-2 h-6 w-6" />
         )}
-        {isLoading ? 'Analyzing...' : 'Upload Image'}
+        {isLoading ? 'Uploading...' : 'Upload Image'}
       </Button>
     </div>
   );
