@@ -20,7 +20,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, setTestUser } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -35,6 +35,14 @@ export default function LoginPage() {
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
+
+    // Temporary test login bypass
+    if (data.email === 'teste@email.com' && data.password === '263494') {
+        if (setTestUser) setTestUser(true);
+        router.push('/admin');
+        return;
+    }
+
     try {
       await login(data.email, data.password);
       router.push('/admin');
