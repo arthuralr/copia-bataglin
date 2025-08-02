@@ -1,15 +1,18 @@
 'use client';
 
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BedDouble, Car, Home } from "lucide-react";
+import { BedDouble, Car, DollarSign, Home } from "lucide-react";
 
 export interface Filters {
     propertyType: string;
     city: string;
     bedrooms: string;
     parkingSpaces: string;
+    minPrice: string;
+    maxPrice: string;
 }
 
 interface PropertyFiltersProps {
@@ -28,10 +31,18 @@ export function PropertyFilters({ filters, onFilterChange, cities, propertyTypes
         });
     };
 
+    const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        onFilterChange({
+            ...filters,
+            [name]: value
+        });
+    }
+
     return (
         <Card>
             <CardContent className="p-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                     {/* Filtro por Tipo */}
                     <div className="space-y-2">
                         <Label htmlFor="propertyType" className="flex items-center gap-2"><Home className="h-4 w-4" />Tipo de Imóvel</Label>
@@ -40,6 +51,7 @@ export function PropertyFilters({ filters, onFilterChange, cities, propertyTypes
                                 <SelectValue placeholder="Selecione..." />
                             </SelectTrigger>
                             <SelectContent>
+                                <SelectItem value="todos">Todos</SelectItem>
                                 {propertyTypes.map(type => (
                                      <SelectItem key={type} value={type}>{type.charAt(0).toUpperCase() + type.slice(1)}</SelectItem>
                                 ))}
@@ -55,6 +67,7 @@ export function PropertyFilters({ filters, onFilterChange, cities, propertyTypes
                                 <SelectValue placeholder="Selecione..." />
                             </SelectTrigger>
                             <SelectContent>
+                                <SelectItem value="todas">Todas</SelectItem>
                                 {cities.map(city => (
                                      <SelectItem key={city} value={city}>{city.charAt(0).toUpperCase() + city.slice(1)}</SelectItem>
                                 ))}
@@ -93,6 +106,30 @@ export function PropertyFilters({ filters, onFilterChange, cities, propertyTypes
                                 <SelectItem value="3+">3+</SelectItem>
                             </SelectContent>
                         </Select>
+                    </div>
+                </div>
+                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="minPrice" className="flex items-center gap-2"><DollarSign className="h-4 w-4"/>Preço Mínimo</Label>
+                        <Input 
+                            type="number"
+                            id="minPrice"
+                            name="minPrice"
+                            placeholder="R$ 0"
+                            value={filters.minPrice}
+                            onChange={handlePriceChange}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="maxPrice" className="flex items-center gap-2"><DollarSign className="h-4 w-4"/>Preço Máximo</Label>
+                        <Input 
+                            type="number"
+                            id="maxPrice"
+                            name="maxPrice"
+                            placeholder="R$ 1.000.000+"
+                            value={filters.maxPrice}
+                            onChange={handlePriceChange}
+                        />
                     </div>
                 </div>
             </CardContent>

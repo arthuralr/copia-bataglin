@@ -20,6 +20,8 @@ export function PublicGallery() {
     city: 'todas',
     bedrooms: 'todos',
     parkingSpaces: 'todos',
+    minPrice: '',
+    maxPrice: '',
   });
 
   useEffect(() => {
@@ -58,7 +60,13 @@ export function PublicGallery() {
             filters.parkingSpaces === '3+' ? (prop.parkingSpaces ?? 0) >= 3 : (prop.parkingSpaces ?? 0) === parseInt(filters.parkingSpaces)
         );
 
-        return searchTermMatch && typeMatch && cityMatch && bedroomsMatch && parkingMatch;
+        const minPrice = parseFloat(filters.minPrice);
+        const maxPrice = parseFloat(filters.maxPrice);
+
+        const minPriceMatch = isNaN(minPrice) || prop.price >= minPrice;
+        const maxPriceMatch = isNaN(maxPrice) || prop.price <= maxPrice;
+
+        return searchTermMatch && typeMatch && cityMatch && bedroomsMatch && parkingMatch && minPriceMatch && maxPriceMatch;
     });
   }, [properties, searchTerm, filters]);
 
