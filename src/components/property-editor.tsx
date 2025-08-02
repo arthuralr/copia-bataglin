@@ -23,7 +23,7 @@ const formSchema = z.object({
   // Identificação
   referenceCode: z.string().min(1, "A referência é obrigatória."),
   transactionType: z.enum(['venda', 'aluguel'], { required_error: "Selecione o tipo de transação." }),
-  propertyType: z.string().min(1, "O tipo do imóvel é obrigatório."),
+  propertyType: z.enum(['terreno', 'casa', 'apartamento'], { required_error: "Selecione o tipo de imóvel." }),
   
   // Localização
   address: z.string().min(1, "O endereço é obrigatório."),
@@ -232,7 +232,14 @@ export function PropertyEditor() {
                 <FormField control={form.control} name="propertyType" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tipo do Imóvel</FormLabel>
-                    <FormControl><Input placeholder="Ex: Apartamento" {...field} /></FormControl>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="apartamento">Apartamento</SelectItem>
+                        <SelectItem value="casa">Casa</SelectItem>
+                        <SelectItem value="terreno">Terreno</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}/>
