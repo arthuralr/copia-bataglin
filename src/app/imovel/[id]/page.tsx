@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 export default function PropertyPage() {
   const params = useParams();
@@ -60,8 +61,6 @@ export default function PropertyPage() {
     );
   }
 
-  const [mainImage, ...otherImages] = property.imageUrls || [];
-
   return (
     <div className="bg-background min-h-screen">
        <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
@@ -89,33 +88,33 @@ export default function PropertyPage() {
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
-                {mainImage && (
-                    <div className="w-full overflow-hidden rounded-xl shadow-lg">
-                        <Image
-                            src={mainImage}
-                            alt={`Foto principal de ${property.name}`}
-                            width={1200}
-                            height={800}
-                            className="w-full object-cover transition-transform duration-300 hover:scale-105"
-                            priority
-                        />
-                    </div>
-                )}
-                {otherImages.length > 0 && (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {otherImages.map((imageUrl, index) => (
-                            <div key={index} className="overflow-hidden rounded-lg shadow-md">
+                {property.imageUrls && property.imageUrls.length > 0 && (
+                  <Carousel className="w-full max-w-4xl mx-auto">
+                    <CarouselContent>
+                      {property.imageUrls.map((url, index) => (
+                        <CarouselItem key={index}>
+                          <div className="p-1">
+                            <Card>
+                              <CardContent className="flex aspect-[4/3] items-center justify-center p-0 overflow-hidden rounded-lg">
                                 <Image
-                                    src={imageUrl}
-                                    alt={`Foto ${index + 2} de ${property.name}`}
-                                    width={400}
-                                    height={400}
-                                    className="w-full h-full object-cover aspect-square"
+                                  src={url}
+                                  alt={`Foto ${index + 1} de ${property.name}`}
+                                  width={1200}
+                                  height={900}
+                                  className="w-full h-full object-cover"
+                                  priority={index === 0}
                                 />
-                            </div>
-                        ))}
-                    </div>
+                              </CardContent>
+                            </Card>
+                          </div>
+                        </CarouselItem>
+                      ))}
+                    </CarouselContent>
+                    <CarouselPrevious className="absolute left-[-50px] top-1/2 -translate-y-1/2" />
+                    <CarouselNext className="absolute right-[-50px] top-1/2 -translate-y-1/2" />
+                  </Carousel>
                 )}
+                
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
                     <div className="flex items-center gap-4 text-xl p-4 border rounded-lg">
                         <DollarSign className="h-8 w-8 text-primary" />
