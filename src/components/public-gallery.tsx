@@ -8,11 +8,19 @@ import { PropertyCard } from '@/components/image-card';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
+import { PropertyFilters, type Filters } from './property-filters';
+
 
 export function PublicGallery() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [filters, setFilters] = useState<Filters>({
+    propertyType: 'todos',
+    city: 'todas',
+    bedrooms: 'todos',
+    parkingSpaces: 'todos',
+  });
 
   useEffect(() => {
     const db = getDatabase(app);
@@ -33,23 +41,56 @@ export function PublicGallery() {
   }, []);
 
   const filteredProperties = useMemo(() => {
-    return properties.filter(prop => 
-        (prop.name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
-        (prop.location?.toLowerCase() || '').includes(searchTerm.toLowerCase())
-    );
-  }, [properties, searchTerm]);
+    return properties.filter(prop => {
+        const searchTermMatch = 
+            (prop.propertyType?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+            (prop.neighborhood?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+            (prop.city?.toLowerCase() || '').includes(searchTerm.toLowerCase());
+
+        const typeMatch = filters.propertyType === 'todos' || (prop.propertyType && prop.propertyType.toLowerCase() === filters.propertyType.toLowerCase());
+        const cityMatch = filters.city === 'todas' || prop.city === filters.city;
+        
+        const bedroomsMatch = filters.bedrooms === 'todos' || (
+            filters.bedrooms === '4+' ? prop.bedrooms >= 4 : prop.bedrooms === parseInt(filters.bedrooms)
+        );
+        
+        const parkingMatch = filters.parkingSpaces === 'todos' || (
+            filters.parkingSpaces === '3+' ? (prop.parkingSpaces ?? 0) >= 3 : (prop.parkingSpaces ?? 0) === parseInt(filters.parkingSpaces)
+        );
+
+        return searchTermMatch && typeMatch && cityMatch && bedroomsMatch && parkingMatch;
+    });
+  }, [properties, searchTerm, filters]);
+
+  const uniqueCities = useMemo(() => {
+    const cities = new Set(properties.map(p => p.city).filter(Boolean));
+    return ['todas', ...Array.from(cities)];
+  }, [properties]);
+
+  const uniquePropertyTypes = useMemo(() => {
+    const types = new Set(properties.map(p => p.propertyType).filter(Boolean));
+    return ['todos', ...Array.from(types)];
+  }, [properties]);
+
 
   return (
     <div className="space-y-8 mt-12">
         <div className="relative w-full max-w-xl mx-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input 
-                placeholder="Buscar por nome ou localização..."
+                placeholder="Buscar por tipo, bairro ou cidade..."
                 className="pl-10 text-lg py-6"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
             />
         </div>
+        
+        <PropertyFilters
+            filters={filters}
+            onFilterChange={setFilters}
+            cities={uniqueCities}
+            propertyTypes={uniquePropertyTypes}
+        />
 
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -64,7 +105,7 @@ export function PublicGallery() {
       ) : (
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/20 p-12 text-center h-80 mt-12">
             <h3 className="mt-4 text-lg font-semibold text-muted-foreground">Nenhum imóvel encontrado</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Tente ajustar seus termos de busca ou volte mais tarde.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Tente ajustar seus termos de busca ou filtros.</p>
         </div>
       )}
     </div>
