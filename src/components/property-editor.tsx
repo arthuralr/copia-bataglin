@@ -1,0 +1,410 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { useParams, useRouter } from 'next/navigation';
+import { Upload, Loader2, Building, Home, DollarSign, User, MapPin, Trash2, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { getDatabase, ref, update, get } from "firebase/database";
+import { app } from '@/lib/firebase';
+import type { Property } from '@/types';
+import { Skeleton } from './ui/skeleton';
+import Image from 'next/image';
+
+const formSchema = z.object({
+  // Identificação
+  referenceCode: z.string().min(1, "A referência é obrigatória."),
+  transactionType: z.enum(['venda', 'aluguel'], { required_error: "Selecione o tipo de transação." }),
+  propertyType: z.string().min(1, "O tipo do imóvel é obrigatório."),
+  
+  // Localização
+  address: z.string().min(1, "O endereço é obrigatório."),
+  neighborhood: z.string().min(1, "O bairro é obrigatório."),
+  city: z.string().min(1, "A cidade é obrigatória."),
+  state: z.string().min(2, "O estado é obrigatório.").max(2),
+  zipCode: z.string().optional(),
+  latitude: z.coerce.number().optional(),
+  longitude: z.coerce.number().optional(),
+
+  // Preços
+  price: z.coerce.number().min(1, "O valor é obrigatório."),
+  iptu: z.coerce.number().optional(),
+  condoFee: z.coerce.number().optional(),
+
+  // Características
+  description: z.string().min(10, "A descrição deve ter pelo menos 10 caracteres."),
+  totalArea: z.coerce.number().optional(),
+  usefulArea: z.coerce.number().optional(),
+  bedrooms: z.coerce.number().int().min(0, "O número de quartos não pode ser negativo."),
+  bathrooms: z.coerce.number().int().min(1, "Pelo menos 1 banheiro é necessário."),
+  parkingSpaces: z.coerce.number().int().optional(),
+
+  // Contato
+  realtorName: z.string().min(1, "O nome do corretor é obrigatório."),
+  realtorPhone: z.string().min(1, "O telefone do corretor é obrigatório."),
+  realtorEmail: z.string().email("Formato de e-mail inválido."),
+
+  // Imagens
+  files: z.instanceof(FileList).optional(),
+  existingImageUrls: z.array(z.string()).optional(),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+export function PropertyEditor() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
+  const [existingImages, setExistingImages] = useState<string[]>([]);
+  const { toast } = useToast();
+  const params = useParams();
+  const router = useRouter();
+  const propertyId = params.id as string;
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {},
+  });
+
+  useEffect(() => {
+    if (!propertyId) return;
+
+    const fetchProperty = async () => {
+      const db = getDatabase(app);
+      const propertyRef = ref(db, `properties/${propertyId}`);
+      const snapshot = await get(propertyRef);
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+        form.reset({
+          ...data,
+          price: data.price ?? undefined,
+          bedrooms: data.bedrooms ?? undefined,
+          bathrooms: data.bathrooms ?? undefined,
+          files: undefined,
+          existingImageUrls: data.imageUrls || [],
+        });
+        setExistingImages(data.imageUrls || []);
+      } else {
+         toast({ title: "Erro", description: "Imóvel não encontrado.", variant: "destructive" });
+         router.push('/admin/imoveis');
+      }
+      setIsFetching(false);
+    };
+
+    fetchProperty();
+  }, [propertyId, form, toast, router]);
+
+
+  const getSignature = async () => {
+    const response = await fetch('/api/sign-image');
+    if (!response.ok) {
+        throw new Error('Failed to get signature');
+    }
+    return response.json();
+  }
+
+  const uploadToCloudinary = async (file: File, signature: string, timestamp: number): Promise<string> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('signature', signature);
+    formData.append('timestamp', timestamp.toString());
+    formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
+
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!response.ok) {
+       const errorData = await response.json();
+       throw new Error(`Failed to upload image: ${errorData.error.message}`);
+    }
+
+    const data = await response.json();
+    return data.secure_url;
+  };
+  
+  const handleRemoveImage = (urlToRemove: string) => {
+    setExistingImages(prev => prev.filter(url => url !== urlToRemove));
+  };
+
+
+  const onSubmit = async (data: FormValues) => {
+    const { files, ...propertyData } = data;
+    setIsLoading(true);
+
+    try {
+      let newImageUrls: string[] = [];
+      if (files && files.length > 0) {
+        for (const file of Array.from(files)) {
+            if (!file.type.startsWith('image/')) {
+              toast({ title: "Arquivo Inválido", description: `O arquivo ${file.name} não é uma imagem.`, variant: "destructive" });
+              continue;
+            }
+            const { signature, timestamp } = await getSignature();
+            const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
+            newImageUrls.push(cloudinaryUrl);
+        }
+      }
+
+      const finalImageUrls = [...existingImages, ...newImageUrls];
+
+      if (finalImageUrls.length === 0) {
+        toast({ title: 'Imagens Obrigatórias', description: 'O imóvel deve ter pelo menos uma imagem.', variant: 'destructive' });
+        setIsLoading(false);
+        return;
+      }
+      
+      const db = getDatabase(app);
+      const propertyRef = ref(db, `properties/${propertyId}`);
+      
+      const updatedProperty: Omit<Property, 'id' | 'createdAt'> = {
+        ...propertyData,
+        imageUrls: finalImageUrls,
+        name: `${propertyData.propertyType} em ${propertyData.neighborhood}`,
+        location: `${propertyData.city}, ${propertyData.state}`,
+        rooms: propertyData.bedrooms,
+      };
+
+      await update(propertyRef, updatedProperty);
+      
+      toast({
+          title: "Imóvel Atualizado!",
+          description: "As informações do imóvel foram salvas com sucesso.",
+      });
+      router.push('/admin/imoveis');
+
+    } catch (error) {
+      console.error('Error updating property:', error);
+      toast({
+        title: 'Erro ao Atualizar',
+        description: error instanceof Error ? error.message : 'Não foi possível salvar as alterações.',
+        variant: 'destructive',
+      });
+    } finally {
+        setIsLoading(false);
+    }
+  };
+
+  if (isFetching) {
+    return <Card className="w-full max-w-4xl mx-auto"><CardContent className="p-6"><Skeleton className="h-[500px] w-full" /></CardContent></Card>
+  }
+
+  return (
+    <Card className="w-full max-w-4xl mx-auto">
+      <CardHeader>
+        <CardTitle className="text-center font-headline text-3xl">Editar Imóvel</CardTitle>
+        <CardDescription className="text-center">Modifique os campos abaixo e salve as alterações.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <div className="space-y-4">
+              <h3 className="text-xl font-semibold flex items-center gap-2"><Building className="h-5 w-5"/> Identificação do Imóvel</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
+                <FormField control={form.control} name="referenceCode" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Código/Referência</FormLabel>
+                    <FormControl><Input placeholder="Ex: REF123" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}/>
+                <FormField control={form.control} name="transactionType" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tipo de Transação</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="venda">Venda</SelectItem>
+                        <SelectItem value="aluguel">Aluguel</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}/>
+                <FormField control={form.control} name="propertyType" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tipo do Imóvel</FormLabel>
+                    <FormControl><Input placeholder="Ex: Apartamento" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}/>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-xl font-semibold flex items-center gap-2"><MapPin className="h-5 w-5"/> Localização</h3>
+              <div className="p-4 border rounded-lg space-y-4">
+                <FormField control={form.control} name="address" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Endereço (Rua, Número)</FormLabel>
+                    <FormControl><Input placeholder="Ex: Av. Brasil, 1234" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}/>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <FormField control={form.control} name="neighborhood" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Bairro</FormLabel>
+                      <FormControl><Input placeholder="Ex: Centro" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="city" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Cidade</FormLabel>
+                      <FormControl><Input placeholder="Ex: São Paulo" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="state" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Estado (UF)</FormLabel>
+                      <FormControl><Input placeholder="Ex: SP" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                </div>
+                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <FormField control={form.control} name="zipCode" render={({ field }) => (
+                        <FormItem><FormLabel>CEP</FormLabel><FormControl><Input placeholder="Ex: 01000000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                    )}/>
+                    <FormField control={form.control} name="latitude" render={({ field }) => (
+                        <FormItem><FormLabel>Latitude</FormLabel><FormControl><Input type="number" step="any" placeholder="Ex: -23.5505" {...field} /></FormControl><FormMessage /></FormItem>
+                    )}/>
+                    <FormField control={form.control} name="longitude" render={({ field }) => (
+                        <FormItem><FormLabel>Longitude</FormLabel><FormControl><Input type="number" step="any" placeholder="Ex: -46.6333" {...field} /></FormControl><FormMessage /></FormItem>
+                    )}/>
+                </div>
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+                <h3 className="text-xl font-semibold flex items-center gap-2"><DollarSign className="h-5 w-5"/> Valores</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
+                    <FormField control={form.control} name="price" render={({ field }) => (
+                        <FormItem><FormLabel>Valor de Venda/Aluguel (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 500000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                    )}/>
+                    <FormField control={form.control} name="condoFee" render={({ field }) => (
+                        <FormItem><FormLabel>Condomínio (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 500" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                    )}/>
+                    <FormField control={form.control} name="iptu" render={({ field }) => (
+                        <FormItem><FormLabel>IPTU (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 150" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                    )}/>
+                </div>
+            </div>
+
+            <div className="space-y-4">
+                <h3 className="text-xl font-semibold flex items-center gap-2"><Home className="h-5 w-5"/> Características</h3>
+                <div className="p-4 border rounded-lg space-y-4">
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormField control={form.control} name="totalArea" render={({ field }) => (
+                            <FormItem><FormLabel>Área Total (m²)</FormLabel><FormControl><Input type="number" placeholder="Ex: 120" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="usefulArea" render={({ field }) => (
+                            <FormItem><FormLabel>Área Útil (m²)</FormLabel><FormControl><Input type="number" placeholder="Ex: 90" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <FormField control={form.control} name="bedrooms" render={({ field }) => (
+                            <FormItem><FormLabel>Dormitórios</FormLabel><FormControl><Input type="number" min="0" placeholder="Ex: 3" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="bathrooms" render={({ field }) => (
+                            <FormItem><FormLabel>Banheiros</FormLabel><FormControl><Input type="number" min="1" placeholder="Ex: 2" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="parkingSpaces" render={({ field }) => (
+                            <FormItem><FormLabel>Vagas de Garagem</FormLabel><FormControl><Input type="number" min="0" placeholder="Ex: 2" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    </div>
+                     <FormField control={form.control} name="description" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Descrição do Imóvel</FormLabel>
+                          <FormControl><Textarea rows={5} placeholder="Descreva os detalhes do imóvel, diferenciais, etc..." {...field} /></FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}/>
+                </div>
+            </div>
+
+            <div className="space-y-4">
+                <h3 className="text-xl font-semibold flex items-center gap-2"><User className="h-5 w-5"/> Contato Responsável</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
+                    <FormField control={form.control} name="realtorName" render={({ field }) => (
+                        <FormItem><FormLabel>Nome do Corretor</FormLabel><FormControl><Input placeholder="Ex: João Silva" {...field} /></FormControl><FormMessage /></FormItem>
+                    )}/>
+                     <FormField control={form.control} name="realtorEmail" render={({ field }) => (
+                        <FormItem><FormLabel>Email de Contato</FormLabel><FormControl><Input type="email" placeholder="Ex: contato@imobiliaria.com" {...field} /></FormControl><FormMessage /></FormItem>
+                    )}/>
+                    <FormField control={form.control} name="realtorPhone" render={({ field }) => (
+                        <FormItem><FormLabel>Telefone de Contato</FormLabel><FormControl><Input placeholder="Ex: (11) 99999-8888" {...field} /></FormControl><FormMessage /></FormItem>
+                    )}/>
+                </div>
+            </div>
+            
+            <div className="space-y-4 p-4 border rounded-lg">
+                <h3 className="text-lg font-semibold">Imagens Atuais</h3>
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                    {existingImages.map(url => (
+                        <div key={url} className="relative group">
+                            <Image src={url} alt="Imagem do imóvel" width={150} height={150} className="rounded-md object-cover aspect-square" />
+                            <Button 
+                                type="button"
+                                variant="destructive" 
+                                size="icon" 
+                                className="absolute -top-2 -right-2 h-7 w-7 rounded-full opacity-0 group-hover:opacity-100"
+                                onClick={() => handleRemoveImage(url)}
+                            >
+                                <X className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+
+            <div className="space-y-2 p-4 border rounded-lg">
+                <FormField
+                control={form.control}
+                name="files"
+                render={({ field: { onChange, value, ...rest } }) => (
+                    <FormItem>
+                    <FormLabel>Adicionar Novas Imagens</FormLabel>
+                    <FormControl>
+                        <Input 
+                        type="file" 
+                        accept="image/*"
+                        multiple
+                        className="h-auto py-2"
+                        onChange={(e) => {
+                            onChange(e.target.files);
+                        }}
+                        {...rest}
+                        />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
+            
+            <Button type="submit" disabled={isLoading} size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg py-6 rounded-lg shadow-lg transition-transform transform hover:scale-105">
+              {isLoading ? (
+                <Loader2 className="mr-2 h-6 w-6 animate-spin" />
+              ) : (
+                <Upload className="mr-2 h-6 w-6" />
+              )}
+              {isLoading ? 'Salvando...' : 'Salvar Alterações'}
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
+}

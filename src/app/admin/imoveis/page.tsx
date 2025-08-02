@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -123,15 +123,23 @@ export default function AdminPropertiesPage() {
                        </TableCell>
                       <TableCell>R$ {prop.price.toLocaleString('pt-BR')}</TableCell>
                       <TableCell>
-                         <Button
-                            aria-haspopup="true"
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => handleDelete(prop.id)}
-                         >
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                            <span className="sr-only">Excluir</span>
-                         </Button>
+                        <div className='flex gap-2'>
+                           <Button asChild aria-haspopup="true" size="icon" variant="ghost">
+                              <Link href={`/admin/imoveis/editar/${prop.id}`}>
+                                <Pencil className="h-4 w-4" />
+                                <span className="sr-only">Editar</span>
+                              </Link>
+                           </Button>
+                           <Button
+                              aria-haspopup="true"
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => handleDelete(prop.id)}
+                           >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                              <span className="sr-only">Excluir</span>
+                           </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
