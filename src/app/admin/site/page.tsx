@@ -12,7 +12,7 @@ import { Loader2, ArrowLeft, Save, Upload, Trash2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 interface CarouselImage {
     url: string;
@@ -21,7 +21,7 @@ interface CarouselImage {
 }
 
 
-export default function ManageCarouselPage() {
+export default function ManageSitePage() {
   const [allImages, setAllImages] = useState<CarouselImage[]>([]);
   const [selectedImages, setSelectedImages] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -38,7 +38,6 @@ export default function ManageCarouselPage() {
 
     const unsubs: (()=>void)[] = [];
 
-    // Fetch all properties to get all images
     unsubs.push(onValue(propertiesRef, (snapshot) => {
       const data = snapshot.val();
       const propertyImages: CarouselImage[] = [];
@@ -54,7 +53,6 @@ export default function ManageCarouselPage() {
        setAllImages(prev => [...propertyImages, ...prev.filter(img => img.source !== 'property')]);
     }));
     
-    // Fetch custom images
     unsubs.push(onValue(customImagesRef, (snapshot) => {
         const data = snapshot.val();
         const customImages: CarouselImage[] = [];
@@ -67,8 +65,6 @@ export default function ManageCarouselPage() {
         setLoading(false);
     }));
 
-
-    // Fetch currently selected carousel images
     unsubs.push(onValue(carouselRef, (snapshot) => {
       const data = snapshot.val();
       if (data && Array.isArray(data)) {
@@ -164,7 +160,7 @@ export default function ManageCarouselPage() {
               await push(customImagesRef, { url: cloudinaryUrl, createdAt: Date.now() });
           }
            toast({ title: "Upload Concluído", description: "As novas imagens foram adicionadas." });
-           if(fileInputRef.current) fileInputRef.current.value = ""; // Reset file input
+           if(fileInputRef.current) fileInputRef.current.value = ""; 
 
       } catch (error) {
           console.error("Error uploading carousel image:", error);
@@ -204,31 +200,28 @@ export default function ManageCarouselPage() {
     <div className="container mx-auto p-4 space-y-8">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold font-headline">Gerenciar Carrossel</h1>
-          <p className="text-muted-foreground">Selecione as imagens para exibir no carrossel da página inicial.</p>
+           <h1 className="text-3xl font-bold font-headline">Configurações do Site</h1>
+           <Button asChild variant="link" className="p-0 h-auto">
+             <Link href="/admin">
+               <ArrowLeft className="mr-2 h-4 w-4" /> Voltar para o Painel
+             </Link>
+           </Button>
         </div>
-        <div className="flex items-center gap-4">
-            <Button asChild variant="outline">
-                <Link href="/admin">
-                    <ArrowLeft className="mr-2"/>
-                    Voltar
-                </Link>
-            </Button>
-            <Button onClick={handleSaveChanges} disabled={saving || uploading}>
-              {saving ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2"/>}
-              {saving ? 'Salvando...' : 'Salvar Alterações'}
-            </Button>
-        </div>
+        <Button onClick={handleSaveChanges} disabled={saving || uploading}>
+          {saving ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2"/>}
+          {saving ? 'Salvando...' : 'Salvar Alterações'}
+        </Button>
       </div>
       
       <Card>
         <CardHeader>
-            <CardTitle className="text-xl">Adicionar Imagens Personalizadas</CardTitle>
+            <CardTitle className="text-xl">Gerenciar Carrossel da Página Inicial</CardTitle>
+            <CardDescription>
+                Selecione as imagens que devem aparecer no carrossel principal do seu site. Você pode usar imagens de imóveis já cadastrados ou fazer upload de imagens personalizadas.
+            </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-start gap-4">
-            <p className="text-sm text-muted-foreground">
-                Faça o upload de imagens que não estão associadas a nenhum imóvel. Elas aparecerão abaixo para seleção.
-            </p>
+            <p className="font-semibold">Adicionar Imagens Personalizadas</p>
             <div className="flex items-center gap-4">
                  <Input 
                     ref={fileInputRef}
@@ -244,7 +237,7 @@ export default function ManageCarouselPage() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {allImages.map(({ url, source, id }) => (
           <div key={url} className="relative group">
             <label htmlFor={url} className="cursor-pointer">
