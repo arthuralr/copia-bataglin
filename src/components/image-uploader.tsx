@@ -21,7 +21,7 @@ const formSchema = z.object({
   price: z.coerce.number().min(1, { message: "O preço deve ser positivo." }),
   rooms: z.coerce.number().min(1, { message: "Pelo menos 1 cômodo é necessário." }),
   description: z.string().min(10, { message: "A descrição deve ter pelo menos 10 caracteres." }),
-  file: z.instanceof(File).refine(file => file.size > 0, "A imagem é obrigatória."),
+  files: z.instanceof(FileList).refine(files => files.length > 0, "Pelo menos uma imagem é obrigatória."),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -38,7 +38,7 @@ export function PropertyUploader() {
       price: 0,
       rooms: 1,
       description: '',
-      file: undefined,
+      files: undefined,
     },
   });
 
@@ -73,23 +73,36 @@ export function PropertyUploader() {
   };
 
   const onSubmit = async (data: FormValues) => {
-    const { file } = data;
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-        toast({
-            title: "Invalid File Type",
-            description: "Please upload an image file.",
-            variant: "destructive",
-        });
-        return;
-    }
+    const { files } = data;
+    if (!files || files.length === 0) return;
 
     setIsLoading(true);
 
     try {
-      const { signature, timestamp } = await getSignature();
-      const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
+      const imageUrls: string[] = [];
+      for (const file of Array.from(files)) {
+          if (!file.type.startsWith('image/')) {
+            toast({
+                title: "Invalid File Type",
+                description: `O arquivo ${file.name} não é uma imagem.`,
+                variant: "destructive",
+            });
+            continue;
+          }
+          const { signature, timestamp } = await getSignature();
+          const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
+          imageUrls.push(cloudinaryUrl);
+      }
+
+      if(imageUrls.length === 0) {
+        toast({
+          title: 'Nenhuma imagem válida',
+          description: 'Nenhuma imagem foi enviada com sucesso.',
+          variant: 'destructive',
+        });
+        setIsLoading(false);
+        return;
+      }
       
       const db = getDatabase(app);
       const propertiesRef = ref(db, 'properties');
@@ -100,7 +113,7 @@ export function PropertyUploader() {
         rooms: data.rooms,
         price: data.price,
         description: data.description,
-        src: cloudinaryUrl,
+        imageUrls: imageUrls,
         createdAt: serverTimestamp()
       };
 
@@ -201,17 +214,17 @@ export function PropertyUploader() {
             />
             <FormField
               control={form.control}
-              name="file"
-              render={({ field: { onChange, value, ...rest } }) => (
+              name="files"
+              render={({ field: { onChange, ...rest } }) => (
                   <FormItem>
-                  <FormLabel>Imagem Principal</FormLabel>
+                  <FormLabel>Imagens do Imóvel</FormLabel>
                   <FormControl>
                     <Input 
                       type="file" 
                       accept="image/*"
+                      multiple
                       onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        onChange(file);
+                        onChange(e.target.files);
                       }}
                       {...rest}
                     />

@@ -34,8 +34,8 @@ export function PublicGallery() {
 
   const filteredProperties = useMemo(() => {
     return properties.filter(prop => 
-        prop.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        prop.location.toLowerCase().includes(searchTerm.toLowerCase())
+        (prop.name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+        (prop.location?.toLowerCase() || '').includes(searchTerm.toLowerCase())
     );
   }, [properties, searchTerm]);
 

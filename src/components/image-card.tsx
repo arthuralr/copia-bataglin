@@ -22,12 +22,16 @@ export function PropertyCard({ property, onDelete, showDelete = false }: Propert
     }
   }
 
+  const mainImage = property.imageUrls && property.imageUrls.length > 0
+    ? property.imageUrls[0]
+    : 'https://placehold.co/400x400.png'; // Fallback image
+
   return (
     <Link href={`/imovel/${property.id}`} className="group block w-full overflow-hidden rounded-xl">
         <Card className="relative w-full overflow-hidden rounded-xl shadow-md transition-all duration-300 ease-in-out group-hover:shadow-2xl group-hover:!scale-105">
         <CardContent className="p-0">
             <Image
-              src={property.src}
+              src={mainImage}
               alt={property.name || 'Imagem do imóvel'}
               width={400}
               height={400}

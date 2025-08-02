@@ -60,6 +60,8 @@ export default function PropertyPage() {
     );
   }
 
+  const [mainImage, ...otherImages] = property.imageUrls || [];
+
   return (
     <div className="bg-background min-h-screen">
        <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
@@ -87,16 +89,33 @@ export default function PropertyPage() {
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
-                <div className="w-full overflow-hidden rounded-xl shadow-lg">
-                    <Image
-                        src={property.src}
-                        alt={`Foto de ${property.name}`}
-                        width={1200}
-                        height={800}
-                        className="w-full object-cover transition-transform duration-300 hover:scale-105"
-                        priority
-                    />
-                </div>
+                {mainImage && (
+                    <div className="w-full overflow-hidden rounded-xl shadow-lg">
+                        <Image
+                            src={mainImage}
+                            alt={`Foto principal de ${property.name}`}
+                            width={1200}
+                            height={800}
+                            className="w-full object-cover transition-transform duration-300 hover:scale-105"
+                            priority
+                        />
+                    </div>
+                )}
+                {otherImages.length > 0 && (
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {otherImages.map((imageUrl, index) => (
+                            <div key={index} className="overflow-hidden rounded-lg shadow-md">
+                                <Image
+                                    src={imageUrl}
+                                    alt={`Foto ${index + 2} de ${property.name}`}
+                                    width={400}
+                                    height={400}
+                                    className="w-full h-full object-cover aspect-square"
+                                />
+                            </div>
+                        ))}
+                    </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
                     <div className="flex items-center gap-4 text-xl p-4 border rounded-lg">
                         <DollarSign className="h-8 w-8 text-primary" />

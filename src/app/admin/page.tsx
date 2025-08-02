@@ -96,13 +96,15 @@ export default function AdminPage() {
               properties.map((prop) => (
                 <TableRow key={prop.id}>
                   <TableCell>
-                    <Image
-                      src={prop.src}
-                      alt={prop.name}
-                      width={64}
-                      height={64}
-                      className="rounded-md object-cover"
-                    />
+                    {prop.imageUrls && prop.imageUrls.length > 0 && (
+                      <Image
+                        src={prop.imageUrls[0]}
+                        alt={prop.name}
+                        width={64}
+                        height={64}
+                        className="rounded-md object-cover"
+                      />
+                    )}
                   </TableCell>
                   <TableCell className="font-medium">{prop.name}</TableCell>
                   <TableCell>{prop.location}</TableCell>

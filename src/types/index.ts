@@ -1,6 +1,6 @@
 export type Property = {
   id: string;
-  src: string;
+  imageUrls: string[];
   description: string;
   createdAt: number;
   name: string;
