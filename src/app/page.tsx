@@ -1,3 +1,4 @@
+import { HeroCarousel } from '@/components/hero-carousel';
 import { PublicGallery } from '@/components/public-gallery';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Home, Shield } from 'lucide-react';
@@ -24,6 +25,7 @@ export default function HomePage() {
         </div>
       </header>
       <main className="flex-1">
+        <HeroCarousel />
         <div className="container py-8">
           <div className="flex flex-col items-center space-y-4 text-center">
             <h2 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">

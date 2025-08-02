@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { PlusCircle, Trash2, Edit } from 'lucide-react';
+import { PlusCircle, Trash2, Edit, Images } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/context/auth-context';
@@ -76,6 +76,11 @@ export default function AdminPage() {
           <Button asChild>
             <Link href="/admin/adicionar">
               <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Imóvel
+            </Link>
+          </Button>
+           <Button asChild variant="secondary">
+            <Link href="/admin/carousel">
+              <Images className="mr-2 h-4 w-4" /> Gerenciar Carrossel
             </Link>
           </Button>
           <Button variant="outline" onClick={handleLogout}>Sair</Button>
