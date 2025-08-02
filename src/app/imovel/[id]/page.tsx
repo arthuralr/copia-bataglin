@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export default function PropertyPage() {
   const params = useParams();
@@ -71,11 +72,14 @@ export default function PropertyPage() {
               ImageVerse
             </h1>
           </Link>
-          <Button asChild variant="outline">
-            <Link href="/">
-                Voltar para a Galeria
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline">
+              <Link href="/">
+                  Voltar para a Galeria
+              </Link>
+            </Button>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

@@ -1,4 +1,5 @@
 import { PublicGallery } from '@/components/public-gallery';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Home, Shield } from 'lucide-react';
 import Link from 'next/link';
 
@@ -13,10 +14,13 @@ export default function HomePage() {
               ImageVerse
             </h1>
           </Link>
-           <Link href="/admin" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary">
-            <Shield className="h-5 w-5" />
-            Painel do Corretor
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/admin" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary">
+              <Shield className="h-5 w-5" />
+              Painel do Corretor
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main className="flex-1">
