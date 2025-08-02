@@ -1,10 +1,32 @@
 'use client';
 
+import { useState, useEffect } from 'react';
+import { getDatabase, ref, onValue } from 'firebase/database';
+import { app } from '@/lib/firebase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Building, Images, LineChart } from 'lucide-react';
 import Link from 'next/link';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminDashboardPage() {
+  const [propertyCount, setPropertyCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const db = getDatabase(app);
+    const propertiesRef = ref(db, 'properties');
+    const unsubscribe = onValue(propertiesRef, (snapshot) => {
+      if (snapshot.exists()) {
+        setPropertyCount(Object.keys(snapshot.val()).length);
+      } else {
+        setPropertyCount(0);
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
 
   return (
     <>
@@ -20,7 +42,11 @@ export default function AdminDashboardPage() {
             <Building className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+12</div>
+            {loading ? (
+               <Skeleton className="h-8 w-16" />
+            ) : (
+               <div className="text-2xl font-bold">{propertyCount}</div>
+            )}
             <p className="text-xs text-muted-foreground">
               Total de imóveis na sua carteira
             </p>
