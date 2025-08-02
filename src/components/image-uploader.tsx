@@ -27,7 +27,7 @@ const formSchema = z.object({
   neighborhood: z.string().min(1, "O bairro é obrigatório."),
   city: z.string().min(1, "A cidade é obrigatória."),
   state: z.string().min(2, "O estado é obrigatório.").max(2),
-  zipCode: z.string().min(8, "O CEP deve ter 8 dígitos.").max(8),
+  zipCode: z.string().optional(),
   latitude: z.coerce.number().optional(),
   longitude: z.coerce.number().optional(),
 
@@ -146,7 +146,7 @@ export function PropertyUploader() {
       const db = getDatabase(app);
       const propertiesRef = ref(db, 'properties');
       
-      const newProperty: Omit<Property, 'id' | 'createdAt'> & { createdAt: any } = {
+      const newProperty: Omit<Property, 'id' | 'createdAt'> & { createdAt: any, zipCode?: string } = {
         ...propertyData,
         imageUrls: imageUrls,
         createdAt: serverTimestamp(),
@@ -256,7 +256,7 @@ export function PropertyUploader() {
                 </div>
                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <FormField control={form.control} name="zipCode" render={({ field }) => (
-                        <FormItem><FormLabel>CEP</FormLabel><FormControl><Input placeholder="Ex: 01000000" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>CEP</FormLabel><FormControl><Input placeholder="Ex: 01000000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="latitude" render={({ field }) => (
                         <FormItem><FormLabel>Latitude</FormLabel><FormControl><Input type="number" step="any" placeholder="Ex: -23.5505" {...field} /></FormControl><FormMessage /></FormItem>

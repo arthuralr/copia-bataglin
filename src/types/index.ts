@@ -14,7 +14,7 @@ export type Property = {
   neighborhood: string;
   city: string;
   state: string;
-  zipCode: string;
+  zipCode?: string;
   latitude?: number;
   longitude?: number;
 
