@@ -35,8 +35,8 @@ export function PropertyUploader() {
     defaultValues: {
       name: '',
       location: '',
-      price: 0,
-      rooms: 1,
+      price: undefined,
+      rooms: undefined,
       description: '',
       files: undefined,
     },
@@ -179,7 +179,7 @@ export function PropertyUploader() {
                     <FormItem>
                     <FormLabel>Preço (R$)</FormLabel>
                     <FormControl>
-                        <Input type="number" min="0" placeholder="Ex: 500000" {...field} />
+                        <Input type="number" min="0" placeholder="Ex: 500000" {...field} value={field.value ?? ''} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -192,7 +192,7 @@ export function PropertyUploader() {
                     <FormItem>
                     <FormLabel>Número de Cômodos</FormLabel>
                     <FormControl>
-                        <Input type="number" min="1" {...field} />
+                        <Input type="number" min="1" {...field} value={field.value ?? ''}/>
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -215,7 +215,7 @@ export function PropertyUploader() {
             <FormField
               control={form.control}
               name="files"
-              render={({ field: { onChange, ...rest } }) => (
+              render={({ field: { onChange, value, ...rest } }) => (
                   <FormItem>
                   <FormLabel>Imagens do Imóvel</FormLabel>
                   <FormControl>
