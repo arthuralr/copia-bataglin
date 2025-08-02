@@ -53,7 +53,7 @@ export function PropertyFilters({ filters, onFilterChange, cities, propertyTypes
                             <SelectContent>
                                 <SelectItem value="todos">Todos</SelectItem>
                                 {propertyTypes.map(type => (
-                                     <SelectItem key={type} value={type}>{type.charAt(0).toUpperCase() + type.slice(1)}</SelectItem>
+                                     <SelectItem key={type} value={type.toLowerCase()}>{type.charAt(0).toUpperCase() + type.slice(1)}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
@@ -69,7 +69,7 @@ export function PropertyFilters({ filters, onFilterChange, cities, propertyTypes
                             <SelectContent>
                                 <SelectItem value="todas">Todas</SelectItem>
                                 {cities.map(city => (
-                                     <SelectItem key={city} value={city}>{city.charAt(0).toUpperCase() + city.slice(1)}</SelectItem>
+                                     <SelectItem key={city} value={city}>{city}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>

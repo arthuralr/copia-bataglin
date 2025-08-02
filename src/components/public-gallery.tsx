@@ -72,12 +72,12 @@ export function PublicGallery() {
 
   const uniqueCities = useMemo(() => {
     const cities = new Set(properties.map(p => p.city).filter(Boolean));
-    return ['todas', ...Array.from(cities)];
+    return Array.from(cities);
   }, [properties]);
 
   const uniquePropertyTypes = useMemo(() => {
     const types = new Set(properties.map(p => p.propertyType).filter(Boolean));
-    return ['todos', ...Array.from(types)];
+    return Array.from(types);
   }, [properties]);
 
 
