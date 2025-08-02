@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
+import { SocialLinks } from '@/components/social-links';
 
 export default function PropertyPage() {
   const params = useParams();
@@ -74,6 +75,7 @@ export default function PropertyPage() {
             </h1>
           </Link>
           <div className="flex items-center gap-2">
+             <SocialLinks />
             <Button asChild variant="outline">
               <Link href="/">
                   Voltar para a Galeria

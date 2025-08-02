@@ -1,5 +1,6 @@
 import { HeroCarousel } from '@/components/hero-carousel';
 import { PublicGallery } from '@/components/public-gallery';
+import { SocialLinks } from '@/components/social-links';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Home, Shield } from 'lucide-react';
 import Link from 'next/link';
@@ -16,6 +17,7 @@ export default function HomePage() {
             </h1>
           </Link>
           <div className="flex items-center gap-2">
+            <SocialLinks />
             <Link href="/admin" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary">
               <Shield className="h-5 w-5" />
               Painel do Corretor
@@ -39,10 +41,11 @@ export default function HomePage() {
         </div>
       </main>
       <footer className="py-6 md:px-8 md:py-0 border-t">
-        <div className="container flex flex-col items-center justify-center gap-4 md:h-24 md:flex-row">
+        <div className="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
           <p className="text-center text-sm leading-loose text-muted-foreground">
             Construído com Next.js e Firebase.
           </p>
+           <SocialLinks />
         </div>
       </footer>
     </div>

@@ -1,16 +1,18 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { getDatabase, ref, onValue, set, push, remove as fbRemove } from 'firebase/database';
+import { getDatabase, ref, onValue, set, push, remove as fbRemove, get } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Save, Upload, Trash2 } from 'lucide-react';
+import { Loader2, Save, Upload, Trash2, Instagram, MessageCircle, Facebook } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Label } from '@/components/ui/label';
 
 interface CarouselImage {
     url: string;
@@ -18,21 +20,35 @@ interface CarouselImage {
     id: string; 
 }
 
+interface SiteContacts {
+    instagram: string;
+    whatsapp: string;
+    facebook: string;
+}
+
 
 export default function ManageSitePage() {
+  // Carousel States
   const [allImages, setAllImages] = useState<CarouselImage[]>([]);
   const [selectedImages, setSelectedImages] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Contacts States
+  const [contacts, setContacts] = useState<SiteContacts>({ instagram: '', whatsapp: '', facebook: '' });
+  const [savingContacts, setSavingContacts] = useState(false);
+
+  const { toast } = useToast();
+
+  // Effect for Carousel data
   useEffect(() => {
     const db = getDatabase(app);
     const propertiesRef = ref(db, 'properties');
     const carouselRef = ref(db, 'homepageCarouselImages');
     const customImagesRef = ref(db, 'carouselCustomImages');
+    const contactsRef = ref(db, 'siteSettings/contacts');
 
     const unsubs: (()=>void)[] = [];
 
@@ -69,6 +85,13 @@ export default function ManageSitePage() {
         setSelectedImages(new Set(data));
       }
     }));
+    
+    // Fetch contacts
+    get(contactsRef).then((snapshot) => {
+        if (snapshot.exists()) {
+            setContacts(snapshot.val());
+        }
+    });
 
     return () => {
         unsubs.forEach(unsub => unsub());
@@ -88,7 +111,7 @@ export default function ManageSitePage() {
     });
   };
 
-  const handleSaveChanges = async () => {
+  const handleSaveCarouselChanges = async () => {
     setSaving(true);
     const db = getDatabase(app);
     const carouselRef = ref(db, 'homepageCarouselImages');
@@ -109,6 +132,34 @@ export default function ManageSitePage() {
       setSaving(false);
     }
   };
+
+  const handleSaveContactChanges = async () => {
+    setSavingContacts(true);
+    const db = getDatabase(app);
+    const contactsRef = ref(db, 'siteSettings/contacts');
+    try {
+      await set(contactsRef, contacts);
+      toast({
+        title: 'Sucesso!',
+        description: 'As informações de contato foram atualizadas.',
+      });
+    } catch (error) {
+       console.error('Failed to save contacts:', error);
+       toast({
+        title: 'Erro',
+        description: 'Não foi possível salvar as informações de contato.',
+        variant: 'destructive',
+      });
+    } finally {
+        setSavingContacts(false);
+    }
+  };
+
+  const handleContactChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setContacts(prev => ({...prev, [name]: value }));
+  };
+
 
   const getSignature = async () => {
     const response = await fetch('/api/sign-image');
@@ -185,88 +236,132 @@ export default function ManageSitePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+       <div className="flex justify-between items-center">
         <h1 className="text-lg font-semibold md:text-2xl">Configurações do Site</h1>
-        <Button onClick={handleSaveChanges} disabled={saving || uploading}>
-          {saving ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2"/>}
-          {saving ? 'Salvando...' : 'Salvar Alterações'}
-        </Button>
       </div>
       
-      <Card>
-        <CardHeader>
-            <CardTitle>Gerenciar Carrossel da Página Inicial</CardTitle>
-            <CardDescription>
-                Selecione as imagens para o carrossel. Você pode usar imagens de imóveis ou fazer upload de imagens personalizadas.
-            </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-            <div>
-                <h3 className="font-semibold text-sm mb-2">Adicionar Imagens Personalizadas</h3>
-                <div className="flex items-center gap-4">
-                     <Input 
-                        ref={fileInputRef}
-                        type="file" 
-                        accept="image/*"
-                        multiple
-                        className="max-w-xs"
-                        onChange={handleFileUpload}
-                        disabled={uploading}
-                    />
-                    {uploading && <Loader2 className="animate-spin text-primary" />}
-                </div>
-            </div>
-            
-            <div>
-                 <h3 className="font-semibold text-sm mb-2">Selecionar Imagens</h3>
-                 {loading ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                        {[...Array(10)].map((_, i) => <Skeleton key={i} className="h-40 w-full" />)}
+      <Tabs defaultValue="carousel">
+        <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="carousel">Carrossel</TabsTrigger>
+            <TabsTrigger value="contacts">Contatos</TabsTrigger>
+        </TabsList>
+        <TabsContent value="carousel">
+            <Card>
+                <CardHeader>
+                    <div className='flex justify-between items-start'>
+                        <div>
+                            <CardTitle>Gerenciar Carrossel da Página Inicial</CardTitle>
+                            <CardDescription>
+                                Selecione as imagens para o carrossel. Você pode usar imagens de imóveis ou fazer upload de imagens personalizadas.
+                            </CardDescription>
+                        </div>
+                        <Button onClick={handleSaveCarouselChanges} disabled={saving || uploading}>
+                          {saving ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2"/>}
+                          {saving ? 'Salvando...' : 'Salvar Carrossel'}
+                        </Button>
                     </div>
-                 ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                        {allImages.map(({ url, source, id }) => (
-                          <div key={url} className="relative group">
-                            <label htmlFor={url} className="cursor-pointer">
-                              <Image
-                                src={url}
-                                alt="Imagem para carrossel"
-                                width={300}
-                                height={300}
-                                className={`w-full h-40 object-cover rounded-lg transition-all ${
-                                  selectedImages.has(url) ? 'ring-4 ring-primary ring-offset-2' : 'ring-1 ring-border'
-                                }`}
-                              />
-                              <div
-                                className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity rounded-lg ${
-                                  selectedImages.has(url) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                                }`}
-                              >
-                                <Checkbox
-                                  id={url}
-                                  checked={selectedImages.has(url)}
-                                  onCheckedChange={() => handleSelectImage(url)}
-                                  className="h-6 w-6 border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                                />
-                              </div>
-                            </label>
-                            {source === 'custom' && (
-                                <Button 
-                                    variant="destructive" 
-                                    size="icon" 
-                                    className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100"
-                                    onClick={() => handleDeleteCustomImage(id)}
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
-                            )}
-                          </div>
-                        ))}
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div>
+                        <h3 className="font-semibold text-sm mb-2">Adicionar Imagens Personalizadas</h3>
+                        <div className="flex items-center gap-4">
+                            <Input 
+                                ref={fileInputRef}
+                                type="file" 
+                                accept="image/*"
+                                multiple
+                                className="max-w-xs"
+                                onChange={handleFileUpload}
+                                disabled={uploading}
+                            />
+                            {uploading && <Loader2 className="animate-spin text-primary" />}
+                        </div>
                     </div>
-                 )}
-            </div>
-        </CardContent>
-      </Card>
+                    
+                    <div>
+                        <h3 className="font-semibold text-sm mb-2">Selecionar Imagens</h3>
+                        {loading ? (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                {[...Array(10)].map((_, i) => <Skeleton key={i} className="h-40 w-full" />)}
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                {allImages.map(({ url, source, id }) => (
+                                <div key={url} className="relative group">
+                                    <label htmlFor={url} className="cursor-pointer">
+                                    <Image
+                                        src={url}
+                                        alt="Imagem para carrossel"
+                                        width={300}
+                                        height={300}
+                                        className={`w-full h-40 object-cover rounded-lg transition-all ${
+                                        selectedImages.has(url) ? 'ring-4 ring-primary ring-offset-2' : 'ring-1 ring-border'
+                                        }`}
+                                    />
+                                    <div
+                                        className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity rounded-lg ${
+                                        selectedImages.has(url) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                                        }`}
+                                    >
+                                        <Checkbox
+                                        id={url}
+                                        checked={selectedImages.has(url)}
+                                        onCheckedChange={() => handleSelectImage(url)}
+                                        className="h-6 w-6 border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                                        />
+                                    </div>
+                                    </label>
+                                    {source === 'custom' && (
+                                        <Button 
+                                            variant="destructive" 
+                                            size="icon" 
+                                            className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                            onClick={() => handleDeleteCustomImage(id)}
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    )}
+                                </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+        </TabsContent>
+        <TabsContent value="contacts">
+            <Card>
+                <CardHeader>
+                    <div className='flex justify-between items-start'>
+                        <div>
+                            <CardTitle>Gerenciar Informações de Contato</CardTitle>
+                            <CardDescription>
+                                Insira os links para suas redes sociais e contatos que serão exibidos no site.
+                            </CardDescription>
+                        </div>
+                         <Button onClick={handleSaveContactChanges} disabled={savingContacts}>
+                            {savingContacts ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2"/>}
+                            {savingContacts ? 'Salvando...' : 'Salvar Contatos'}
+                        </Button>
+                    </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="whatsapp" className='flex items-center gap-2'><MessageCircle className='h-4 w-4'/>WhatsApp</Label>
+                        <Input id="whatsapp" name="whatsapp" placeholder="https://wa.me/5511999998888" value={contacts.whatsapp} onChange={handleContactChange} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="instagram" className='flex items-center gap-2'><Instagram className='h-4 w-4'/>Instagram</Label>
+                        <Input id="instagram" name="instagram" placeholder="https://instagram.com/seu_usuario" value={contacts.instagram} onChange={handleContactChange} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="facebook" className='flex items-center gap-2'><Facebook className='h-4 w-4'/>Facebook</Label>
+                        <Input id="facebook" name="facebook" placeholder="https://facebook.com/sua_pagina" value={contacts.facebook} onChange={handleContactChange} />
+                    </div>
+                </CardContent>
+            </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
