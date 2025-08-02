@@ -1,9 +1,10 @@
-export type Image = {
+export type Property = {
   id: string;
   src: string;
-  description?: string;
+  description: string;
   createdAt: number;
   name: string;
   location: string;
+  price: number;
   rooms: number;
 };

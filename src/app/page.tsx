@@ -1,18 +1,22 @@
-import { ImageGalleryClientWrapper } from '@/components/image-gallery-client-wrapper';
-import { Icons } from '@/components/icons';
-import { Home } from 'lucide-react';
+import { PublicGallery } from '@/components/public-gallery';
+import { Home, Shield } from 'lucide-react';
+import Link from 'next/link';
 
 export default function HomePage() {
   return (
     <div className="flex min-h-screen w-full flex-col">
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
-        <div className="container flex h-16 items-center space-x-4 sm:justify-between sm:space-x-0">
-          <div className="flex gap-2 items-center">
+        <div className="container flex h-16 items-center justify-between">
+          <Link href="/" className="flex gap-2 items-center">
             <Home className="h-8 w-8 text-primary" />
             <h1 className="font-headline text-2xl font-bold tracking-tight text-primary">
               ImageVerse
             </h1>
-          </div>
+          </Link>
+           <Link href="/admin" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary">
+            <Shield className="h-5 w-5" />
+            Painel do Corretor
+          </Link>
         </div>
       </header>
       <main className="flex-1">
@@ -22,10 +26,10 @@ export default function HomePage() {
               Seu Universo de Imóveis
             </h2>
             <p className="max-w-[700px] text-muted-foreground md:text-xl">
-              Adicione imóveis ao seu portfólio. É simples e rápido.
+              Encontre o imóvel dos seus sonhos. Explore nossa galeria de propriedades.
             </p>
           </div>
-          <ImageGalleryClientWrapper />
+          <PublicGallery />
         </div>
       </main>
       <footer className="py-6 md:px-8 md:py-0 border-t">

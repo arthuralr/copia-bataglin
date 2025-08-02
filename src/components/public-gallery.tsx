@@ -1,0 +1,72 @@
+'use client';
+
+import { useState, useEffect, useMemo } from 'react';
+import { getDatabase, ref, onValue } from "firebase/database";
+import { app } from '@/lib/firebase';
+import type { Property } from '@/types';
+import { PropertyCard } from '@/components/image-card';
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
+import { Skeleton } from './ui/skeleton';
+
+export function PublicGallery() {
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    const db = getDatabase(app);
+    const propertiesRef = ref(db, 'properties');
+    onValue(propertiesRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        const propertyList = Object.keys(data).map(key => ({
+          id: key,
+          ...data[key]
+        })).sort((a,b) => b.createdAt - a.createdAt);
+        setProperties(propertyList);
+      } else {
+        setProperties([]);
+      }
+      setLoading(false);
+    });
+  }, []);
+
+  const filteredProperties = useMemo(() => {
+    return properties.filter(prop => 
+        prop.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        prop.location.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [properties, searchTerm]);
+
+  return (
+    <div className="space-y-8 mt-12">
+        <div className="relative w-full max-w-xl mx-auto">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input 
+                placeholder="Buscar por nome ou localização..."
+                className="pl-10 text-lg py-6"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+            />
+        </div>
+
+      {loading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {[...Array(8)].map((_, i) => <Skeleton key={i} className="h-64 w-full" />)}
+        </div>
+      ) : filteredProperties.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {filteredProperties.map(prop => (
+            <PropertyCard key={prop.id} property={prop} />
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/20 p-12 text-center h-80 mt-12">
+            <h3 className="mt-4 text-lg font-semibold text-muted-foreground">Nenhum imóvel encontrado</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Tente ajustar seus termos de busca ou volte mais tarde.</p>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -4,30 +4,30 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { getDatabase, ref, onValue } from 'firebase/database';
 import { app } from '@/lib/firebase';
-import type { Image as ImageType } from '@/types';
+import type { Property } from '@/types';
 import Image from 'next/image';
-import { BedDouble, MapPin, Home } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BedDouble, MapPin, Home, DollarSign } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
-export default function ImovelPage() {
+export default function PropertyPage() {
   const params = useParams();
   const { id } = params;
-  const [imovel, setImovel] = useState<ImageType | null>(null);
+  const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (typeof id === 'string') {
       const db = getDatabase(app);
-      const imovelRef = ref(db, `images/${id}`);
-      onValue(imovelRef, (snapshot) => {
+      const propertyRef = ref(db, `properties/${id}`);
+      onValue(propertyRef, (snapshot) => {
         if (snapshot.exists()) {
-          setImovel({ id: snapshot.key, ...snapshot.val() });
+          setProperty({ id: snapshot.key, ...snapshot.val() });
         } else {
           console.log("No data available");
-          setImovel(null);
+          setProperty(null);
         }
         setLoading(false);
       });
@@ -48,7 +48,7 @@ export default function ImovelPage() {
     );
   }
 
-  if (!imovel) {
+  if (!property) {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen text-center">
             <h2 className="text-2xl font-bold mb-4">Imóvel não encontrado</h2>
@@ -81,39 +81,49 @@ export default function ImovelPage() {
       <main className="container mx-auto py-10 px-4">
           <Card>
             <CardHeader>
-                <CardTitle className="text-4xl font-headline tracking-tight">{imovel.name}</CardTitle>
+                <CardTitle className="text-4xl font-headline tracking-tight">{property.name}</CardTitle>
+                 <CardDescription className="text-xl text-muted-foreground pt-2">
+                    {property.location}
+                </CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
                 <div className="w-full overflow-hidden rounded-xl shadow-lg">
                     <Image
-                        src={imovel.src}
-                        alt={`Foto de ${imovel.name}`}
+                        src={property.src}
+                        alt={`Foto de ${property.name}`}
                         width={1200}
                         height={800}
                         className="w-full object-cover transition-transform duration-300 hover:scale-105"
                         priority
                     />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
-                    <div className="flex items-center gap-4 text-xl">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
+                    <div className="flex items-center gap-4 text-xl p-4 border rounded-lg">
+                        <DollarSign className="h-8 w-8 text-primary" />
+                        <div>
+                            <p className="font-semibold">Preço</p>
+                            <p className="text-muted-foreground">R$ {property.price.toLocaleString('pt-BR')}</p>
+                        </div>
+                    </div>
+                     <div className="flex items-center gap-4 text-xl p-4 border rounded-lg">
                         <MapPin className="h-8 w-8 text-primary" />
                         <div>
                             <p className="font-semibold">Localização</p>
-                            <p className="text-muted-foreground">{imovel.location}</p>
+                            <p className="text-muted-foreground">{property.location}</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-4 text-xl">
+                    <div className="flex items-center gap-4 text-xl p-4 border rounded-lg">
                         <BedDouble className="h-8 w-8 text-primary" />
                         <div>
                             <p className="font-semibold">Cômodos</p>
-                            <p className="text-muted-foreground">{imovel.rooms}</p>
+                            <p className="text-muted-foreground">{property.rooms}</p>
                         </div>
                     </div>
                 </div>
-                 {imovel.description && (
+                 {property.description && (
                     <div className="pt-6">
-                        <h3 className="text-2xl font-semibold font-headline mb-2">Descrição por IA</h3>
-                        <p className="text-lg text-muted-foreground">{imovel.description}</p>
+                        <h3 className="text-2xl font-semibold font-headline mb-2">Descrição</h3>
+                        <p className="text-lg text-muted-foreground whitespace-pre-wrap">{property.description}</p>
                     </div>
                 )}
             </CardContent>

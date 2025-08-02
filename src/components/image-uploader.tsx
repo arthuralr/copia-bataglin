@@ -7,23 +7,26 @@ import * as z from 'zod';
 import { Upload, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { getDatabase, ref, push, serverTimestamp } from "firebase/database";
 import { app } from '@/lib/firebase';
-import type { Image } from '@/types';
+import type { Property } from '@/types';
 
 const formSchema = z.object({
   name: z.string().min(1, { message: "O nome é obrigatório." }),
   location: z.string().min(1, { message: "A localização é obrigatória." }),
+  price: z.coerce.number().min(1, { message: "O preço deve ser positivo." }),
   rooms: z.coerce.number().min(1, { message: "Pelo menos 1 cômodo é necessário." }),
+  description: z.string().min(10, { message: "A descrição deve ter pelo menos 10 caracteres." }),
   file: z.instanceof(File).refine(file => file.size > 0, "A imagem é obrigatória."),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function ImageUploader() {
+export function PropertyUploader() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -32,7 +35,9 @@ export function ImageUploader() {
     defaultValues: {
       name: '',
       location: '',
+      price: 0,
       rooms: 1,
+      description: '',
       file: undefined,
     },
   });
@@ -87,17 +92,19 @@ export function ImageUploader() {
       const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
       
       const db = getDatabase(app);
-      const imagesRef = ref(db, 'images');
+      const propertiesRef = ref(db, 'properties');
       
-      const newImage: Omit<Image, 'id' | 'createdAt'> & { createdAt: any } = {
+      const newProperty: Omit<Property, 'id' | 'createdAt'> & { createdAt: any } = {
         name: data.name,
         location: data.location,
         rooms: data.rooms,
+        price: data.price,
+        description: data.description,
         src: cloudinaryUrl,
         createdAt: serverTimestamp()
       };
 
-      await push(imagesRef, newImage);
+      await push(propertiesRef, newProperty);
       
       toast({
           title: "Imóvel Adicionado!",
@@ -138,7 +145,7 @@ export function ImageUploader() {
                 </FormItem>
               )}
             />
-            <FormField
+             <FormField
               control={form.control}
               name="location"
               render={({ field }) => (
@@ -151,14 +158,42 @@ export function ImageUploader() {
                 </FormItem>
               )}
             />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                control={form.control}
+                name="price"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Preço (R$)</FormLabel>
+                    <FormControl>
+                        <Input type="number" min="0" placeholder="Ex: 500000" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={form.control}
+                name="rooms"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Número de Cômodos</FormLabel>
+                    <FormControl>
+                        <Input type="number" min="1" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
             <FormField
               control={form.control}
-              name="rooms"
+              name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Número de Cômodos</FormLabel>
+                  <FormLabel>Descrição do Imóvel</FormLabel>
                   <FormControl>
-                    <Input type="number" min="1" {...field} />
+                    <Textarea placeholder="Descreva os detalhes do imóvel..." {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
