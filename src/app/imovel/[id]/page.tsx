@@ -6,13 +6,14 @@ import { getDatabase, ref, onValue } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import type { Property } from '@/types';
 import Image from 'next/image';
-import { BedDouble, MapPin, Home, DollarSign } from 'lucide-react';
+import { BedDouble, MapPin, Home, DollarSign, Bath, Car, Ruler, Building, Mail, Phone, User } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { Badge } from '@/components/ui/badge';
 
 export default function PropertyPage() {
   const params = useParams();
@@ -84,14 +85,24 @@ export default function PropertyPage() {
       </header>
 
       <main className="container mx-auto py-10 px-4">
-          <Card>
-            <CardHeader>
-                <CardTitle className="text-4xl font-headline tracking-tight">{property.name}</CardTitle>
-                 <CardDescription className="text-xl text-muted-foreground pt-2">
-                    {property.location}
-                </CardDescription>
+          <Card className="overflow-hidden">
+            <CardHeader className="p-6">
+              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                <div>
+                  <CardTitle className="text-4xl font-headline tracking-tight">{property.propertyType}</CardTitle>
+                  <CardDescription className="text-xl text-muted-foreground pt-2 flex items-center gap-2">
+                      <MapPin className="h-5 w-5"/> {property.address}, {property.neighborhood}, {property.city} - {property.state}
+                  </CardDescription>
+                </div>
+                <div className="flex flex-col items-start md:items-end gap-2 flex-shrink-0">
+                    <Badge variant={property.transactionType === 'venda' ? 'default' : 'secondary'} className="text-lg py-1 px-4">
+                      {property.transactionType === 'venda' ? 'Venda' : 'Aluguel'}
+                    </Badge>
+                    <p className="text-sm text-muted-foreground">Ref: {property.referenceCode}</p>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-8">
+            <CardContent className="p-6 pt-0 space-y-8">
                 {property.imageUrls && property.imageUrls.length > 0 && (
                   <Carousel className="w-full max-w-4xl mx-auto">
                     <CarouselContent>
@@ -102,7 +113,7 @@ export default function PropertyPage() {
                               <CardContent className="flex aspect-[4/3] items-center justify-center p-0 overflow-hidden rounded-lg">
                                 <Image
                                   src={url}
-                                  alt={`Foto ${index + 1} de ${property.name}`}
+                                  alt={`Foto ${index + 1} de ${property.propertyType}`}
                                   width={1200}
                                   height={900}
                                   className="w-full h-full object-cover"
@@ -119,35 +130,64 @@ export default function PropertyPage() {
                   </Carousel>
                 )}
                 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
-                    <div className="flex items-center gap-4 text-xl p-4 border rounded-lg">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-4">
+                    <div className="flex items-center gap-3 text-lg p-4 border rounded-lg">
                         <DollarSign className="h-8 w-8 text-primary" />
                         <div>
-                            <p className="font-semibold">Preço</p>
+                            <p className="font-semibold">Valor</p>
                             <p className="text-muted-foreground">R$ {property.price.toLocaleString('pt-BR')}</p>
                         </div>
                     </div>
-                     <div className="flex items-center gap-4 text-xl p-4 border rounded-lg">
-                        <MapPin className="h-8 w-8 text-primary" />
-                        <div>
-                            <p className="font-semibold">Localização</p>
-                            <p className="text-muted-foreground">{property.location}</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-4 text-xl p-4 border rounded-lg">
+                     <div className="flex items-center gap-3 text-lg p-4 border rounded-lg">
                         <BedDouble className="h-8 w-8 text-primary" />
                         <div>
-                            <p className="font-semibold">Cômodos</p>
-                            <p className="text-muted-foreground">{property.rooms}</p>
+                            <p className="font-semibold">Dormitórios</p>
+                            <p className="text-muted-foreground">{property.bedrooms}</p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-lg p-4 border rounded-lg">
+                        <Bath className="h-8 w-8 text-primary" />
+                        <div>
+                            <p className="font-semibold">Banheiros</p>
+                            <p className="text-muted-foreground">{property.bathrooms}</p>
+                        </div>
+                    </div>
+                     <div className="flex items-center gap-3 text-lg p-4 border rounded-lg">
+                        <Car className="h-8 w-8 text-primary" />
+                        <div>
+                            <p className="font-semibold">Vagas</p>
+                            <p className="text-muted-foreground">{property.parkingSpaces || 'N/A'}</p>
                         </div>
                     </div>
                 </div>
-                 {property.description && (
+
+                {property.description && (
                     <div className="pt-6">
-                        <h3 className="text-2xl font-semibold font-headline mb-2">Descrição</h3>
+                        <h3 className="text-2xl font-semibold font-headline mb-4">Descrição</h3>
                         <p className="text-lg text-muted-foreground whitespace-pre-wrap">{property.description}</p>
                     </div>
                 )}
+                
+                <div className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div>
+                    <h3 className="text-2xl font-semibold font-headline mb-4">Detalhes do Imóvel</h3>
+                    <div className="space-y-3">
+                      {property.usefulArea && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><Ruler className="h-5 w-5 text-primary"/>Área Útil</span> <span className="font-semibold">{property.usefulArea} m²</span></div>}
+                      {property.totalArea && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><Ruler className="h-5 w-5 text-primary"/>Área Total</span> <span className="font-semibold">{property.totalArea} m²</span></div>}
+                      {property.condoFee && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><Building className="h-5 w-5 text-primary"/>Condomínio</span> <span className="font-semibold">R$ {property.condoFee.toLocaleString('pt-BR')}</span></div>}
+                      {property.iptu && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><DollarSign className="h-5 w-5 text-primary"/>IPTU</span> <span className="font-semibold">R$ {property.iptu.toLocaleString('pt-BR')}</span></div>}
+                    </div>
+                  </div>
+                   <div>
+                    <h3 className="text-2xl font-semibold font-headline mb-4">Contato</h3>
+                    <div className="space-y-3">
+                       <div className="flex items-center gap-3 text-lg"><User className="h-5 w-5 text-primary"/>{property.realtorName}</div>
+                       <div className="flex items-center gap-3 text-lg"><Phone className="h-5 w-5 text-primary"/>{property.realtorPhone}</div>
+                       <div className="flex items-center gap-3 text-lg"><Mail className="h-5 w-5 text-primary"/>{property.realtorEmail}</div>
+                    </div>
+                  </div>
+                </div>
+
             </CardContent>
           </Card>
       </main>

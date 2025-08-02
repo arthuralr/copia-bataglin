@@ -18,6 +18,7 @@ import Image from 'next/image';
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
 
 export default function AdminPage() {
   const [properties, setProperties] = useState<Property[]>([]);
@@ -85,8 +86,10 @@ export default function AdminPage() {
           <TableHeader>
             <TableRow>
               <TableHead className="w-[80px]">Imagem</TableHead>
-              <TableHead>Nome</TableHead>
+              <TableHead>Referência</TableHead>
+              <TableHead>Tipo</TableHead>
               <TableHead>Localização</TableHead>
+              <TableHead>Transação</TableHead>
               <TableHead>Preço</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
@@ -99,15 +102,21 @@ export default function AdminPage() {
                     {prop.imageUrls && prop.imageUrls.length > 0 && (
                       <Image
                         src={prop.imageUrls[0]}
-                        alt={prop.name}
+                        alt={prop.propertyType || 'Imagem do imóvel'}
                         width={64}
                         height={64}
                         className="rounded-md object-cover"
                       />
                     )}
                   </TableCell>
-                  <TableCell className="font-medium">{prop.name}</TableCell>
-                  <TableCell>{prop.location}</TableCell>
+                  <TableCell className="font-medium">{prop.referenceCode}</TableCell>
+                   <TableCell>{prop.propertyType}</TableCell>
+                  <TableCell>{prop.neighborhood}, {prop.city}</TableCell>
+                   <TableCell>
+                      <Badge variant={prop.transactionType === 'venda' ? 'default' : 'secondary'}>
+                        {prop.transactionType === 'venda' ? 'Venda' : 'Aluguel'}
+                      </Badge>
+                   </TableCell>
                   <TableCell>R$ {prop.price.toLocaleString('pt-BR')}</TableCell>
                   <TableCell className="text-right">
                     <Button
@@ -123,7 +132,7 @@ export default function AdminPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
+                <TableCell colSpan={7} className="h-24 text-center">
                   Nenhum imóvel cadastrado.
                 </TableCell>
               </TableRow>
