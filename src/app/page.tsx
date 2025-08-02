@@ -14,7 +14,7 @@ export default function HomePage() {
           <Link href="/" className="flex gap-2 items-center">
             <Home className="h-8 w-8 text-primary" />
             <h1 className="font-headline text-2xl font-bold tracking-tight text-primary">
-              ImageVerse
+              bataglin imoveis
             </h1>
           </Link>
           <div className="flex items-center gap-2">

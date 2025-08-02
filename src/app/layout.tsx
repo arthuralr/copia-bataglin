@@ -6,7 +6,7 @@ import { AuthProvider } from '@/context/auth-context';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'ImageVerse',
+  title: 'bataglin imoveis',
   description: 'Upload, store, and describe your images with AI.',
 };
 
