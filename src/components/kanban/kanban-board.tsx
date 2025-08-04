@@ -64,7 +64,8 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
             updates.lead = false;
         }
 
-        if (destination.droppableId === 'visita-agendada' && !movedClient.interestType) {
+        const hasNoPreferences = !movedClient.interestType && !movedClient.interestPropertyReference;
+        if (destination.droppableId === 'visita-agendada' && hasNoPreferences) {
             setSelectedClient(movedClient);
             setIsClientModalOpen(true);
         }

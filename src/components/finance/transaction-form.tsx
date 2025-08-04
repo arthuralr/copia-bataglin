@@ -45,8 +45,8 @@ export function TransactionForm({ transaction, onFinished }: TransactionFormProp
   const [newCategoryName, setNewCategoryName] = useState('');
   const { toast } = useToast();
   const isEditing = !!transaction?.id;
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [properties, setProperties] = useState<Property[]>([]);
+  const [localCategories, setLocalCategories] = useState<Category[]>([]);
+  const [localProperties, setLocalProperties] = useState<Property[]>([]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -69,32 +69,41 @@ export function TransactionForm({ transaction, onFinished }: TransactionFormProp
         if(snapshot.exists()) {
             const data = snapshot.val();
             const list = Object.keys(data).map(key => ({ ...data[key], id: key }));
-            setCategories(list);
+            setLocalCategories(list);
         }
     });
     get(propertiesRef).then(snapshot => {
         if(snapshot.exists()) {
             const data = snapshot.val();
             const list = Object.keys(data).map(key => ({ ...data[key], id: key }));
-            setProperties(list);
+            setLocalProperties(list);
         }
     });
   }, []);
+  
+  const transactionType = form.watch('type');
+  
+  useEffect(() => {
+    // Reset category when type changes
+    form.setValue('categoryId', '');
+  }, [transactionType, form]);
+
 
   useEffect(() => {
     if (transaction) {
       form.reset({
-        ...transaction,
-        date: transaction.date ? new Date(transaction.date) : new Date(),
-        propertyId: transaction.propertyId || '',
+        type: transaction.type || 'expense',
+        description: transaction.description || '',
         amount: transaction.amount ?? ('' as any),
+        date: transaction.date ? new Date(transaction.date) : new Date(),
+        categoryId: transaction.categoryId || '',
+        propertyId: transaction.propertyId || '',
       });
     }
   }, [transaction, form]);
 
-  const transactionType = form.watch('type');
 
-  const filteredCategories = categories.filter(c => c.type === transactionType);
+  const filteredCategories = localCategories.filter(c => c.type === transactionType);
 
   const handleAddCategory = async () => {
     if (!newCategoryName.trim()) return;
@@ -109,7 +118,7 @@ export function TransactionForm({ transaction, onFinished }: TransactionFormProp
         };
         const newCategoryRef = await push(categoriesRef, newCategory);
         // Add new category to local state to make it available immediately
-        setCategories(prev => [...prev, { id: newCategoryRef.key!, name: newCategoryName, type: transactionType }]);
+        setLocalCategories(prev => [...prev, { id: newCategoryRef.key!, name: newCategoryName, type: transactionType }]);
         form.setValue('categoryId', newCategoryRef.key!);
         toast({ title: 'Categoria Adicionada!' });
         setNewCategoryName('');
@@ -128,14 +137,11 @@ export function TransactionForm({ transaction, onFinished }: TransactionFormProp
     const transactionData: any = {
       ...data,
       date: data.date.toISOString(),
+      propertyId: data.propertyId || null,
     };
     
     if(!isEditing) {
         transactionData.createdAt = serverTimestamp();
-    }
-    
-    if(!transactionData.propertyId) {
-        delete transactionData.propertyId;
     }
 
     try {
@@ -259,7 +265,7 @@ export function TransactionForm({ transaction, onFinished }: TransactionFormProp
                             <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl><SelectTrigger><SelectValue placeholder="Selecione um imóvel vendido..." /></SelectTrigger></FormControl>
                                 <SelectContent>
-                                    {properties.map(p => <SelectItem key={p.id} value={p.id}>{`${p.referenceCode} - ${p.propertyType}`}</SelectItem>)}
+                                    {localProperties.map(p => <SelectItem key={p.id} value={p.id}>{`${p.referenceCode} - ${p.propertyType}`}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                              <FormMessage />
