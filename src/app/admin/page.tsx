@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -7,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Building, Images, Users, CalendarCheck } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { Event } from '@/types';
+import type { Event, Client } from '@/types';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -35,7 +36,9 @@ export default function AdminDashboardPage() {
     const clientsRef = ref(db, 'clients');
     const unsubscribeClients = onValue(clientsRef, (snapshot) => {
         if (snapshot.exists()) {
-            setClientCount(Object.keys(snapshot.val()).length);
+            const allClients = snapshot.val();
+            const actualClients = Object.values(allClients as {[key: string]: Client}).filter(c => !c.lead);
+            setClientCount(actualClients.length);
         } else {
             setClientCount(0);
         }
@@ -106,7 +109,7 @@ export default function AdminDashboardPage() {
                <div className="text-2xl font-bold">{clientCount}</div>
             )}
             <p className="text-xs text-muted-foreground">
-              Total de clientes e leads
+              Total de clientes na carteira
             </p>
             <Link href="/admin/clientes" className="text-sm font-medium mt-2 inline-block text-primary hover:underline">
               Ver todos os clientes
