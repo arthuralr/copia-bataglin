@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Calendar } from '../ui/calendar';
 import { Textarea } from '../ui/textarea';
-import { Label } from '../ui/label';
+import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   type: z.enum(['income', 'expense'], { required_error: 'O tipo é obrigatório.' }),
@@ -53,7 +53,7 @@ export function TransactionForm({ transaction, onFinished, categories, propertie
       : {
           type: 'expense',
           description: '',
-          amount: undefined,
+          amount: '' as any, // Start with empty string to avoid uncontrolled to controlled error
           date: new Date(),
           categoryId: '',
           propertyId: '',
@@ -156,7 +156,7 @@ export function TransactionForm({ transaction, onFinished, categories, propertie
                     <FormItem>
                         <FormLabel>Valor (R$)</FormLabel>
                         <FormControl>
-                        <Input type="number" placeholder="Ex: 150,00" {...field} />
+                        <Input type="number" placeholder="Ex: 150,00" {...field} value={field.value ?? ''} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
