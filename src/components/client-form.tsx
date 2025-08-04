@@ -136,9 +136,12 @@ export function ClientForm() {
               <FormItem>
                 <FormLabel>Imóvel de Interesse (Opcional)</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl><SelectTrigger><SelectValue placeholder="Selecione um imóvel..." /></SelectTrigger></FormControl>
+                  <FormControl>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Nenhum" />
+                    </SelectTrigger>
+                  </FormControl>
                   <SelectContent>
-                    <SelectItem value="">Nenhum</SelectItem>
                     {properties.map(prop => (
                         <SelectItem key={prop.id} value={prop.id}>
                             {prop.referenceCode} - {prop.propertyType} em {prop.city}
