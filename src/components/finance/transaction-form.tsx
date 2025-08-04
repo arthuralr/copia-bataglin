@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -33,32 +33,64 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface TransactionFormProps {
-  transaction?: Transaction;
+  transaction?: Partial<Transaction>;
   onFinished: () => void;
   categories: Category[];
   properties: Property[];
 }
 
-export function TransactionForm({ transaction, onFinished, categories, properties }: TransactionFormProps) {
+export function TransactionForm({ transaction, onFinished }: TransactionFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const { toast } = useToast();
-  const isEditing = !!transaction;
+  const isEditing = !!transaction?.id;
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [properties, setProperties] = useState<Property[]>([]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: isEditing
-      ? { ...transaction, date: new Date(transaction.date), propertyId: transaction.propertyId || '' }
-      : {
-          type: 'expense',
-          description: '',
-          amount: '' as any, // Start with empty string to avoid uncontrolled to controlled error
-          date: new Date(),
-          categoryId: '',
-          propertyId: '',
-        },
+    defaultValues: {
+        type: 'expense',
+        description: '',
+        amount: '' as any, // Start with empty string to avoid uncontrolled to controlled error
+        date: new Date(),
+        categoryId: '',
+        propertyId: '',
+      }
   });
+
+  useEffect(() => {
+    const db = getDatabase(app);
+    const categoriesRef = ref(db, 'financialCategories');
+    const propertiesRef = ref(db, 'properties');
+
+    get(categoriesRef).then(snapshot => {
+        if(snapshot.exists()) {
+            const data = snapshot.val();
+            const list = Object.keys(data).map(key => ({ ...data[key], id: key }));
+            setCategories(list);
+        }
+    });
+    get(propertiesRef).then(snapshot => {
+        if(snapshot.exists()) {
+            const data = snapshot.val();
+            const list = Object.keys(data).map(key => ({ ...data[key], id: key }));
+            setProperties(list);
+        }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (transaction) {
+      form.reset({
+        ...transaction,
+        date: transaction.date ? new Date(transaction.date) : new Date(),
+        propertyId: transaction.propertyId || '',
+        amount: transaction.amount ?? ('' as any),
+      });
+    }
+  }, [transaction, form]);
 
   const transactionType = form.watch('type');
 
@@ -75,7 +107,10 @@ export function TransactionForm({ transaction, onFinished, categories, propertie
             name: newCategoryName,
             type: transactionType
         };
-        await push(categoriesRef, newCategory);
+        const newCategoryRef = await push(categoriesRef, newCategory);
+        // Add new category to local state to make it available immediately
+        setCategories(prev => [...prev, { id: newCategoryRef.key!, name: newCategoryName, type: transactionType }]);
+        form.setValue('categoryId', newCategoryRef.key!);
         toast({ title: 'Categoria Adicionada!' });
         setNewCategoryName('');
         setIsAddingCategory(false);
@@ -90,20 +125,22 @@ export function TransactionForm({ transaction, onFinished, categories, propertie
     setIsLoading(true);
     const db = getDatabase(app);
 
-    const transactionData = {
+    const transactionData: any = {
       ...data,
       date: data.date.toISOString(),
-      createdAt: serverTimestamp(),
     };
     
-    // Remove empty propertyId
+    if(!isEditing) {
+        transactionData.createdAt = serverTimestamp();
+    }
+    
     if(!transactionData.propertyId) {
-        delete (transactionData as Partial<typeof transactionData>).propertyId;
+        delete transactionData.propertyId;
     }
 
     try {
       if (isEditing) {
-        const transactionRef = ref(db, `transactions/${transaction.id}`);
+        const transactionRef = ref(db, `transactions/${transaction!.id}`);
         await update(transactionRef, transactionData);
         toast({ title: 'Transação Atualizada!', description: 'As informações foram salvas.' });
       } else {

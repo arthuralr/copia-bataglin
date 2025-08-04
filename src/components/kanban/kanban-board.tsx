@@ -2,12 +2,13 @@
 import { useState, useEffect } from 'react';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
 import { KanbanColumn } from './kanban-column';
-import type { Client } from '@/types';
-import { getDatabase, ref, update } from 'firebase/database';
+import type { Client, Transaction } from '@/types';
+import { getDatabase, ref, update, push, serverTimestamp } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ClientForm } from '@/components/client-form';
+import { TransactionForm } from '@/components/finance/transaction-form';
 
 interface KanbanBoardProps {
     clients: Client[];
@@ -26,7 +27,9 @@ const columnsConfig = [
 export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
   const [clients, setClients] = useState(initialClients);
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
+  const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [transactionForClient, setTransactionForClient] = useState<Partial<Transaction> | undefined>(undefined);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -57,18 +60,24 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
             pipelineStatus: destination.droppableId,
         };
 
-        // If moved from "novo-lead", convert to client
         if (source.droppableId === 'novo-lead' && destination.droppableId !== 'novo-lead') {
             updates.lead = false;
         }
 
-        // If moved to "visita-agendada" and has no interests, open modal
         if (destination.droppableId === 'visita-agendada' && !movedClient.interestType) {
             setSelectedClient(movedClient);
             setIsClientModalOpen(true);
         }
+        
+        if (destination.droppableId === 'vendido') {
+            setTransactionForClient({
+                type: 'income',
+                description: `Comissão da venda para o cliente ${movedClient.name}`,
+                propertyId: movedClient.interestPropertyId || undefined,
+            });
+            setIsTransactionModalOpen(true);
+        }
 
-        // Update Firebase
         const db = getDatabase(app);
         const clientRef = ref(db, `clients/${draggableId}`);
         update(clientRef, updates)
@@ -85,7 +94,6 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
                     description: "Não foi possível atualizar o status. Revertendo.",
                     variant: "destructive"
                 });
-                // Revert optimistic update
                 setClients(initialClients);
             })
     }
@@ -94,7 +102,11 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
   const handleCloseModal = () => {
     setIsClientModalOpen(false);
     setSelectedClient(null);
-    // You might want to refetch clients here to get the updated interest info
+  }
+  
+  const handleCloseTransactionModal = () => {
+    setIsTransactionModalOpen(false);
+    setTransactionForClient(undefined);
   }
 
   return (
@@ -126,6 +138,19 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
                            <ClientForm client={selectedClient} onFinished={handleCloseModal} />
                         </div>
                     </>
+                 )}
+            </DialogContent>
+        </Dialog>
+        
+        <Dialog open={isTransactionModalOpen} onOpenChange={setIsTransactionModalOpen}>
+            <DialogContent className="max-w-2xl">
+                 {transactionForClient && (
+                    <TransactionForm 
+                        transaction={transactionForClient} 
+                        onFinished={handleCloseTransactionModal} 
+                        categories={[]} // Will be fetched inside the form
+                        properties={[]} // Will be fetched inside the form
+                    />
                  )}
             </DialogContent>
         </Dialog>
