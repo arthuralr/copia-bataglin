@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Package, Settings, LogOut, Users } from 'lucide-react';
+import { Home, Package, Settings, LogOut, Users, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/auth-context';
 import { cn } from '@/lib/utils';
@@ -20,6 +20,7 @@ export function AdminNav() {
     { href: '/admin', label: 'Painel', icon: Home },
     { href: '/admin/imoveis', label: 'Imóveis', icon: Package },
     { href: '/admin/clientes', label: 'Clientes', icon: Users },
+    { href: '/admin/agenda', label: 'Agenda', icon: Calendar },
     { href: '/admin/site', label: 'Site', icon: Settings },
   ];
 

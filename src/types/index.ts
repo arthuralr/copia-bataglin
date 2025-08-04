@@ -52,3 +52,22 @@ export type Client = {
   interestBedrooms?: number;
   interestArea?: number;
 }
+
+export type Event = {
+  id: string;
+  title: string;
+  eventType: 'reuniao' | 'visita' | 'ligacao' | 'follow-up' | 'assinatura';
+  start: string; // ISO String
+  end: string;   // ISO String
+  description?: string;
+  location?: string;
+  clientId?: string;
+  propertyId?: string;
+  calendarId: 'andre' | 'aniversarios' | 'atende_facil' | 'tarefas';
+};
+
+export type CalendarInfo = {
+  id: string;
+  label: string;
+  color: string;
+};
