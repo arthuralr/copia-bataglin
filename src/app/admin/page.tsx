@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { getDatabase, ref, onValue, query, orderByChild, startAt } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building, Images, Users, CalendarCheck } from 'lucide-react';
+import { Building, Images, Users, CalendarCheck, Target } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Event, Client } from '@/types';
@@ -15,6 +15,7 @@ import { ptBR } from 'date-fns/locale';
 export default function AdminDashboardPage() {
   const [propertyCount, setPropertyCount] = useState(0);
   const [clientCount, setClientCount] = useState(0);
+  const [leadCount, setLeadCount] = useState(0);
   const [nextEvent, setNextEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -32,15 +33,18 @@ export default function AdminDashboardPage() {
       setLoading(false);
     });
 
-    // Fetch clients
+    // Fetch clients and leads
     const clientsRef = ref(db, 'clients');
     const unsubscribeClients = onValue(clientsRef, (snapshot) => {
         if (snapshot.exists()) {
-            const allClients = snapshot.val();
-            const actualClients = Object.values(allClients as {[key: string]: Client}).filter(c => !c.lead);
+            const allClients = Object.values(snapshot.val() as {[key: string]: Client});
+            const actualClients = allClients.filter(c => !c.lead);
+            const actualLeads = allClients.filter(c => c.lead);
             setClientCount(actualClients.length);
+            setLeadCount(actualLeads.length);
         } else {
             setClientCount(0);
+            setLeadCount(0);
         }
     });
     
@@ -98,6 +102,27 @@ export default function AdminDashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">
+              Total de Leads
+            </CardTitle>
+            <Target className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+               <Skeleton className="h-8 w-16" />
+            ) : (
+               <div className="text-2xl font-bold">{leadCount}</div>
+            )}
+            <p className="text-xs text-muted-foreground">
+              Total de potenciais clientes
+            </p>
+            <Link href="/admin/leads" className="text-sm font-medium mt-2 inline-block text-primary hover:underline">
+              Ver todos os leads
+            </Link>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">
               Total de Clientes
             </CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -139,21 +164,6 @@ export default function AdminDashboardPage() {
             )}
             <Link href="/admin/agenda" className="text-sm font-medium mt-2 inline-block text-primary hover:underline">
               Acessar agenda
-            </Link>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Configurações</CardTitle>
-            <Images className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">Carrossel</div>
-             <p className="text-xs text-muted-foreground">
-              Personalize a página inicial
-            </p>
-            <Link href="/admin/site" className="text-sm font-medium mt-2 inline-block text-primary hover:underline">
-              Acessar configurações
             </Link>
           </CardContent>
         </Card>
