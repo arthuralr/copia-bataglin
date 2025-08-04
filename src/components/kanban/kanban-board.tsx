@@ -123,7 +123,7 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
                             </DialogDescription>
                         </DialogHeader>
                         <div className="py-4">
-                           <ClientForm />
+                           <ClientForm client={selectedClient} onFinished={handleCloseModal} />
                         </div>
                     </>
                  )}

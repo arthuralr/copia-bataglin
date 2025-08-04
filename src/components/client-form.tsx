@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getDatabase, ref, push, update, get, serverTimestamp } from "firebase/database";
 import { app } from '@/lib/firebase';
 import { Skeleton } from './ui/skeleton';
+import type { Client } from '@/types';
 
 const formSchema = z.object({
   name: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
@@ -29,12 +30,18 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function ClientForm() {
+interface ClientFormProps {
+    client?: Client;
+    onFinished?: () => void;
+}
+
+export function ClientForm({ client, onFinished }: ClientFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
-  const { id: clientId } = useParams() as { id: string };
+  const { id: clientIdFromParams } = useParams() as { id: string };
+  const clientId = client?.id || clientIdFromParams;
   const isEditing = !!clientId;
 
   const form = useForm<FormValues>({
@@ -54,21 +61,27 @@ export function ClientForm() {
   const watchedInterestType = form.watch('interestType');
 
   useEffect(() => {
-    // If editing, fetch client data
-    if (isEditing) {
-      const db = getDatabase(app);
-      const clientRef = ref(db, `clients/${clientId}`);
-      get(clientRef).then((snapshot) => {
-        if (snapshot.exists()) {
-          const data = snapshot.val();
-          form.reset({
+    const loadClientData = (data: Client) => {
+        form.reset({
             ...data,
             interestType: data.interestType || '',
             interestBedrooms: data.interestBedrooms ?? undefined,
             interestArea: data.interestArea ?? undefined,
             interestMinPrice: data.interestMinPrice ?? undefined,
             interestMaxPrice: data.interestMaxPrice ?? undefined,
-          });
+        });
+    };
+
+    if (client) {
+        loadClientData(client);
+        setIsFetching(false);
+    } else if (isEditing) {
+      const db = getDatabase(app);
+      const clientRef = ref(db, `clients/${clientId}`);
+      get(clientRef).then((snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          loadClientData(data);
         } else {
            toast({ title: "Erro", description: "Cliente não encontrado.", variant: "destructive" });
            router.push('/admin/clientes');
@@ -78,7 +91,7 @@ export function ClientForm() {
     } else {
         setIsFetching(false);
     }
-  }, [clientId, form, toast, router, isEditing]);
+  }, [clientId, client, form, toast, router, isEditing]);
 
 
   const onSubmit = async (data: FormValues) => {
@@ -110,7 +123,13 @@ export function ClientForm() {
             await push(clientsRef, newClient);
             toast({ title: "Cliente Adicionado!", description: "O novo cliente foi cadastrado." });
         }
-        router.push('/admin/clientes');
+
+        if (onFinished) {
+            onFinished();
+        } else {
+            router.push('/admin/clientes');
+        }
+
     } catch (error) {
         console.error('Error saving client:', error);
         toast({ title: 'Erro ao Salvar', description: 'Não foi possível salvar os dados do cliente.', variant: 'destructive' });
