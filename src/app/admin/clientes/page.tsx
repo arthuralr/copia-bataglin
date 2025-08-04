@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { getDatabase, ref, onValue, remove } from 'firebase/database';
 import { app } from '@/lib/firebase';
-import type { Client, Property } from '@/types';
+import type { Client } from '@/types';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -12,20 +12,18 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { PlusCircle, Trash2, Pencil, User, Mail, Phone, Home } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil, User, Mail, Phone, Home, BedDouble, Ruler } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function AdminClientsPage() {
   const [clients, setClients] = useState<Client[]>([]);
-  const [properties, setProperties] = useState<{[key: string]: Property}>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const db = getDatabase(app);
     const clientsRef = ref(db, 'clients');
-    const propertiesRef = ref(db, 'properties');
 
     const unsubscribeClients = onValue(clientsRef, (snapshot) => {
       const data = snapshot.val();
@@ -43,18 +41,8 @@ export default function AdminClientsPage() {
       setLoading(false);
     });
 
-    const unsubscribeProperties = onValue(propertiesRef, (snapshot) => {
-        const data = snapshot.val();
-        if (data) {
-            setProperties(data);
-        } else {
-            setProperties({});
-        }
-    });
-
     return () => {
         unsubscribeClients();
-        unsubscribeProperties();
     }
 
   }, []);
@@ -67,10 +55,19 @@ export default function AdminClientsPage() {
     }
   };
   
-  const getPropertyName = (propertyId?: string) => {
-    if(!propertyId || !properties[propertyId]) return 'Nenhum';
-    const prop = properties[propertyId];
-    return `${prop.referenceCode} - ${prop.propertyType} em ${prop.city}`
+  const getInterestText = (client: Client) => {
+    if (!client.interestType) return 'Nenhum interesse registrado';
+
+    let interest = client.interestType.charAt(0).toUpperCase() + client.interestType.slice(1);
+    const details = [];
+    if (client.interestType !== 'terreno' && client.interestBedrooms) {
+        details.push(`${client.interestBedrooms} dorms`);
+    }
+    if (client.interestArea) {
+        details.push(`${client.interestArea}m²`);
+    }
+
+    return details.length > 0 ? `${interest} (${details.join(', ')})` : interest;
   }
 
 
@@ -111,7 +108,7 @@ export default function AdminClientsPage() {
                   <TableHead>Nome</TableHead>
                   <TableHead className="hidden md:table-cell">Email</TableHead>
                   <TableHead className="hidden md:table-cell">Telefone</TableHead>
-                  <TableHead>Imóvel Associado</TableHead>
+                  <TableHead>Interesse</TableHead>
                   <TableHead>
                     <span className="sr-only">Ações</span>
                   </TableHead>
@@ -127,7 +124,7 @@ export default function AdminClientsPage() {
                        <TableCell>
                          <div className="flex items-center gap-2 text-muted-foreground">
                             <Home className='h-4 w-4'/>
-                            <span>{getPropertyName(client.propertyId)}</span>
+                            <span>{getInterestText(client)}</span>
                          </div>
                         </TableCell>
                       <TableCell>

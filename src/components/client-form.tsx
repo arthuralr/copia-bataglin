@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useParams, useRouter } from 'next/navigation';
-import { Loader2, Save, User } from 'lucide-react';
+import { Loader2, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -14,14 +14,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { getDatabase, ref, push, update, get, serverTimestamp } from "firebase/database";
 import { app } from '@/lib/firebase';
-import type { Client, Property } from '@/types';
 import { Skeleton } from './ui/skeleton';
 
 const formSchema = z.object({
   name: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
   email: z.string().email("Formato de e-mail inválido."),
   phone: z.string().min(8, "O telefone é obrigatório."),
-  propertyId: z.string().optional(),
+  interestType: z.enum(['', 'casa', 'apartamento', 'terreno']).optional(),
+  interestBedrooms: z.coerce.number().optional(),
+  interestArea: z.coerce.number().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -29,7 +30,6 @@ type FormValues = z.infer<typeof formSchema>;
 export function ClientForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
-  const [properties, setProperties] = useState<Property[]>([]);
   const { toast } = useToast();
   const params = useParams();
   const router = useRouter();
@@ -42,32 +42,27 @@ export function ClientForm() {
         name: '',
         email: '',
         phone: '',
-        propertyId: ''
+        interestType: '',
+        interestBedrooms: undefined,
+        interestArea: undefined,
     },
   });
 
+  const watchedInterestType = form.watch('interestType');
+
   useEffect(() => {
-    const db = getDatabase(app);
-    const propertiesRef = ref(db, 'properties');
-
-    // Fetch properties for the select dropdown
-    get(propertiesRef).then((snapshot) => {
-        if (snapshot.exists()) {
-            const data = snapshot.val();
-            const propertyList = Object.keys(data).map(key => ({ id: key, ...data[key] }));
-            setProperties(propertyList);
-        }
-    });
-
     // If editing, fetch client data
     if (isEditing) {
+      const db = getDatabase(app);
       const clientRef = ref(db, `clients/${clientId}`);
       get(clientRef).then((snapshot) => {
         if (snapshot.exists()) {
           const data = snapshot.val();
           form.reset({
             ...data,
-            propertyId: data.propertyId || ''
+            interestType: data.interestType || '',
+            interestBedrooms: data.interestBedrooms ?? undefined,
+            interestArea: data.interestArea ?? undefined,
           });
         } else {
            toast({ title: "Erro", description: "Cliente não encontrado.", variant: "destructive" });
@@ -86,13 +81,18 @@ export function ClientForm() {
     const db = getDatabase(app);
 
     try {
+        const clientData = {
+          ...data,
+          interestBedrooms: data.interestType === 'terreno' ? null : data.interestBedrooms,
+        }
+
         if (isEditing) {
             const clientRef = ref(db, `clients/${clientId}`);
-            await update(clientRef, data);
+            await update(clientRef, clientData);
             toast({ title: "Cliente Atualizado!", description: "As informações do cliente foram salvas." });
         } else {
             const clientsRef = ref(db, 'clients');
-            const newClient = { ...data, createdAt: serverTimestamp() };
+            const newClient = { ...clientData, createdAt: serverTimestamp() };
             await push(clientsRef, newClient);
             toast({ title: "Cliente Adicionado!", description: "O novo cliente foi cadastrado." });
         }
@@ -132,26 +132,39 @@ export function ClientForm() {
                 )}/>
             </div>
 
-            <FormField control={form.control} name="propertyId" render={({ field }) => (
-              <FormItem>
-                <FormLabel>Imóvel de Interesse (Opcional)</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Nenhum" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {properties.map(prop => (
-                        <SelectItem key={prop.id} value={prop.id}>
-                            {prop.referenceCode} - {prop.propertyType} em {prop.city}
-                        </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}/>
+            <div>
+                <h3 className="text-lg font-medium mb-2">Imóvel de Interesse (Opcional)</h3>
+                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
+                    <FormField control={form.control} name="interestType" render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Tipo de Imóvel</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Selecione" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="casa">Casa</SelectItem>
+                                <SelectItem value="apartamento">Apartamento</SelectItem>
+                                <SelectItem value="terreno">Terreno</SelectItem>
+                            </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )}/>
+
+                    { (watchedInterestType === 'casa' || watchedInterestType === 'apartamento') && (
+                        <FormField control={form.control} name="interestBedrooms" render={({ field }) => (
+                            <FormItem><FormLabel>Dormitórios</FormLabel><FormControl><Input type="number" placeholder="Ex: 3" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                        )}/>
+                    )}
+
+                    <FormField control={form.control} name="interestArea" render={({ field }) => (
+                        <FormItem><FormLabel>Área (m²)</FormLabel><FormControl><Input type="number" placeholder="Ex: 120" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                    )}/>
+                 </div>
+            </div>
             
             <Button type="submit" disabled={isLoading} size="lg" className="w-full">
               {isLoading ? ( <Loader2 className="mr-2 h-5 w-5 animate-spin" />) : (<Save className="mr-2 h-5 w-5" />)}
