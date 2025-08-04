@@ -119,7 +119,7 @@ export function EventForm({ event, onFinished }: EventFormProps) {
             <FormItem><FormLabel>Título</FormLabel><FormControl><Input placeholder="Ex: Reunião com João da Silva" {...field} /></FormControl><FormMessage /></FormItem>
           )}/>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField control={form.control} name="start" render={({ field }) => (
                 <FormItem><FormLabel>Início</FormLabel><FormControl><Input type="datetime-local" {...field} /></FormControl><FormMessage /></FormItem>
             )}/>
@@ -128,7 +128,7 @@ export function EventForm({ event, onFinished }: EventFormProps) {
             )}/>
           </div>
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField control={form.control} name="eventType" render={({ field }) => (
               <FormItem>
                   <FormLabel>Tipo de Evento</FormLabel>
