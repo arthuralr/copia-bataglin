@@ -18,8 +18,7 @@ import { SocialLinks } from '@/components/social-links';
 import { LeadForm } from '@/components/lead-form';
 
 export default function PropertyPage() {
-  const params = useParams();
-  const { id } = params;
+  const { id } = useParams();
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
 

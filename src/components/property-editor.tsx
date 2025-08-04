@@ -64,9 +64,8 @@ export function PropertyEditor() {
   const [isFetching, setIsFetching] = useState(true);
   const [existingImages, setExistingImages] = useState<string[]>([]);
   const { toast } = useToast();
-  const params = useParams();
   const router = useRouter();
-  const propertyId = params.id as string;
+  const { id: propertyId } = useParams() as { id: string };
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
