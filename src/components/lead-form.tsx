@@ -51,6 +51,7 @@ export function LeadForm({ propertyId, propertyReference }: LeadFormProps) {
       createdAt: serverTimestamp(),
       interestPropertyId: propertyId,
       interestPropertyReference: propertyReference,
+      lead: true, // Mark this entry as a lead
     };
 
     try {

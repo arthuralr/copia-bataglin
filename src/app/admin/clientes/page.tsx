@@ -33,6 +33,8 @@ export default function AdminClientsPage() {
             id: key,
             ...data[key],
           }))
+          // Filter to show only clients, not leads
+          .filter(client => !client.lead)
           .sort((a, b) => b.createdAt - a.createdAt);
         setClients(clientList);
       } else {
@@ -56,16 +58,6 @@ export default function AdminClientsPage() {
   };
   
   const getInterestText = (client: Client) => {
-    if (client.interestPropertyId && client.interestPropertyReference) {
-        return (
-            <Button variant="link" asChild className="p-0 h-auto">
-                <Link href={`/imovel/${client.interestPropertyId}`} target="_blank">
-                    {client.interestPropertyReference}
-                </Link>
-            </Button>
-        )
-    }
-
     if (!client.interestType) return 'Nenhum interesse registrado';
 
     let interest = client.interestType.charAt(0).toUpperCase() + client.interestType.slice(1);
@@ -100,8 +92,8 @@ export default function AdminClientsPage() {
         <CardHeader>
           <div className="flex justify-between items-start gap-4">
               <div>
-                <CardTitle>Clientes e Leads</CardTitle>
-                <CardDescription>Gerencie seus clientes e leads capturados.</CardDescription>
+                <CardTitle>Clientes</CardTitle>
+                <CardDescription>Gerencie sua carteira de clientes.</CardDescription>
               </div>
               <Button asChild size="sm" className="ml-auto gap-1">
                   <Link href="/admin/clientes/adicionar">
@@ -118,7 +110,7 @@ export default function AdminClientsPage() {
                   <TableHead>Nome</TableHead>
                   <TableHead className="hidden md:table-cell">Email</TableHead>
                   <TableHead className="hidden md:table-cell">Telefone</TableHead>
-                  <TableHead>Interesse</TableHead>
+                  <TableHead>Interesse Genérico</TableHead>
                   <TableHead>
                     <span className="sr-only">Ações</span>
                   </TableHead>

@@ -1,0 +1,150 @@
+'use client';
+import { useState, useEffect } from 'react';
+import { getDatabase, ref, onValue, remove } from 'firebase/database';
+import { app } from '@/lib/firebase';
+import type { Client } from '@/types';
+import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Trash2, User, Mail, Phone, Home } from 'lucide-react';
+import Link from 'next/link';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+export default function AdminLeadsPage() {
+  const [leads, setLeads] = useState<Client[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const db = getDatabase(app);
+    const clientsRef = ref(db, 'clients');
+
+    const unsubscribeLeads = onValue(clientsRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        const leadList = Object.keys(data)
+          .map((key) => ({
+            id: key,
+            ...data[key],
+          }))
+          // Filter to show only leads
+          .filter(client => client.lead)
+          .sort((a, b) => b.createdAt - a.createdAt);
+        setLeads(leadList);
+      } else {
+        setLeads([]);
+      }
+      setLoading(false);
+    });
+
+    return () => {
+        unsubscribeLeads();
+    }
+  }, []);
+
+  const handleDelete = (id: string) => {
+    if (window.confirm('Tem certeza que deseja excluir este lead?')) {
+      const db = getDatabase(app);
+      const clientRef = ref(db, `clients/${id}`);
+      remove(clientRef);
+    }
+  };
+  
+  const getInterestText = (client: Client) => {
+    if (client.interestPropertyId && client.interestPropertyReference) {
+        return (
+            <Button variant="link" asChild className="p-0 h-auto">
+                <Link href={`/imovel/${client.interestPropertyId}`} target="_blank">
+                    {client.interestPropertyReference}
+                </Link>
+            </Button>
+        )
+    }
+    return 'Nenhum imóvel de interesse';
+  }
+
+
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-4 w-64" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-96 w-full" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+        <CardHeader>
+          <div className="flex justify-between items-start gap-4">
+              <div>
+                <CardTitle>Leads Capturados</CardTitle>
+                <CardDescription>Gerencie os leads capturados através do site.</CardDescription>
+              </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nome</TableHead>
+                  <TableHead className="hidden md:table-cell">Email</TableHead>
+                  <TableHead className="hidden md:table-cell">Telefone</TableHead>
+                  <TableHead>Imóvel de Interesse</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Ações</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {leads.length > 0 ? (
+                  leads.map((lead) => (
+                    <TableRow key={lead.id}>
+                       <TableCell className="font-medium flex items-center gap-2"><User className='h-4 w-4 text-muted-foreground'/>{lead.name}</TableCell>
+                       <TableCell className="hidden md:table-cell"><Mail className='h-4 w-4 text-muted-foreground inline-block mr-2'/>{lead.email}</TableCell>
+                       <TableCell className="hidden md:table-cell"><Phone className='h-4 w-4 text-muted-foreground inline-block mr-2'/>{lead.phone}</TableCell>
+                       <TableCell>
+                         <div className="flex items-center gap-2 text-muted-foreground">
+                            <Home className='h-4 w-4'/>
+                            <span>{getInterestText(lead)}</span>
+                         </div>
+                        </TableCell>
+                      <TableCell>
+                        <div className='flex gap-2'>
+                           <Button
+                              aria-haspopup="true"
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => handleDelete(lead.id)}
+                           >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                              <span className="sr-only">Excluir</span>
+                           </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={5} className="h-24 text-center">
+                      Nenhum lead capturado.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+        </CardContent>
+    </Card>
+  );
+}
