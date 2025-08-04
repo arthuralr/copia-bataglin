@@ -48,10 +48,20 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
         );
         setClients(updatedClients);
 
+        // Prepare data for Firebase update
+        const updates: { [key: string]: any } = {
+            pipelineStatus: destination.droppableId,
+        };
+
+        // If moved from "novo-lead", convert to client
+        if (source.droppableId === 'novo-lead' && destination.droppableId !== 'novo-lead') {
+            updates.lead = false;
+        }
+
         // Update Firebase
         const db = getDatabase(app);
         const clientRef = ref(db, `clients/${draggableId}`);
-        update(clientRef, { pipelineStatus: destination.droppableId })
+        update(clientRef, updates)
             .then(() => {
                 toast({
                     title: "Status Atualizado!",
