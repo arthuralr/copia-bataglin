@@ -22,8 +22,8 @@ const priorityColors: { [key: string]: string } = {
 
 
 export function MonthView({ currentDate, events }: MonthViewProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState<Partial<Event> | undefined>(undefined);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [selectedEventForCreation, setSelectedEventForCreation] = useState<Partial<Event> | undefined>(undefined);
 
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(currentDate);
@@ -34,19 +34,13 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
   const weekDays = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
 
   const handleDayClick = (day: Date) => {
-    const formatForInput = (date: Date) => {
-        const d = new Date(date);
-        const tzoffset = d.getTimezoneOffset() * 60000;
-        const localISOTime = (new Date(d.getTime() - tzoffset)).toISOString().slice(0, 16);
-        return localISOTime;
-    }
-    setSelectedEvent({ start: day.toISOString(), end: day.toISOString() });
-    setIsModalOpen(true);
+    setSelectedEventForCreation({ start: day.toISOString(), end: day.toISOString() });
+    setIsCreateModalOpen(true);
   }
   
-  const handleFinished = () => {
-    setIsModalOpen(false);
-    setSelectedEvent(undefined);
+  const handleFinishedCreation = () => {
+    setIsCreateModalOpen(false);
+    setSelectedEventForCreation(undefined);
   }
 
   const getEventsForDay = (day: Date) => {
@@ -55,7 +49,7 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
   };
 
   return (
-    <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+    <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
         <div className="grid grid-cols-7 border-t border-l bg-background">
         {weekDays.map(day => (
             <div key={day} className="text-center font-semibold text-xs py-2 border-r border-b text-muted-foreground">
@@ -92,7 +86,7 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
         })}
         </div>
          <DialogContent>
-            <EventForm onFinished={handleFinished} event={selectedEvent} />
+            <EventForm onFinished={handleFinishedCreation} event={selectedEventForCreation} />
         </DialogContent>
     </Dialog>
   );
