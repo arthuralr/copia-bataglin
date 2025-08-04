@@ -9,7 +9,7 @@ import { ptBR } from 'date-fns/locale';
 import { getDatabase, ref, remove } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { Dialog, DialogContent } from '../ui/dialog';
+import { Dialog, DialogContent, DialogTrigger } from '../ui/dialog';
 import { EventForm } from './event-form';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -56,11 +56,11 @@ export function EventPopover({ event, children }: EventPopoverProps) {
       });
     }
   };
-
-  const handleEditClick = () => {
-    setIsEditModalOpen(true);
-    // No need to close popover here, it will be closed by the onFinished callback of the form
-  }
+  
+  const handleFinished = () => {
+    setIsEditModalOpen(false);
+    setIsPopoverOpen(false);
+  };
 
   return (
     <>
@@ -73,7 +73,7 @@ export function EventPopover({ event, children }: EventPopoverProps) {
                          {event.title}
                      </h3>
                      <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleEditClick}><Edit className="h-4 w-4"/></Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setIsEditModalOpen(true)}><Edit className="h-4 w-4"/></Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleDelete}><Trash2 className="h-4 w-4 text-destructive"/></Button>
                      </div>
                 </div>
@@ -90,7 +90,7 @@ export function EventPopover({ event, children }: EventPopoverProps) {
       </Popover>
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
           <DialogContent>
-              <EventForm event={event} onFinished={() => { setIsEditModalOpen(false); setIsPopoverOpen(false); }} />
+              <EventForm event={event} onFinished={handleFinished} />
           </DialogContent>
       </Dialog>
     </>

@@ -57,16 +57,27 @@ export function EventForm({ event, onFinished }: EventFormProps) {
     },
   });
   
-  // Effect to populate form when editing
+  // Effect to populate form when editing or creating
   useEffect(() => {
      if (event) {
+        // Helper to format date to yyyy-MM-ddThh:mm which is required by datetime-local input
+        const formatForInput = (dateString: string | undefined) => {
+            if (!dateString) return '';
+            const d = new Date(dateString);
+            if (isNaN(d.getTime())) return '';
+            // Adjust for timezone offset before slicing
+            const tzoffset = d.getTimezoneOffset() * 60000;
+            const localISOTime = (new Date(d.getTime() - tzoffset)).toISOString().slice(0, 16);
+            return localISOTime;
+        }
+
         form.reset({
           title: event.title || '',
           eventType: event.eventType || 'reuniao',
           clientId: event.clientId || '',
           propertyId: event.propertyId || '',
-          start: event.start ? new Date(event.start).toISOString().slice(0, 16) : '',
-          end: event.end ? new Date(event.end).toISOString().slice(0, 16) : '',
+          start: formatForInput(event.start),
+          end: formatForInput(event.end),
           location: event.location || '',
           description: event.description || '',
           priority: event.priority || 'media',

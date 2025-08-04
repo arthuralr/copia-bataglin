@@ -23,7 +23,7 @@ const priorityColors: { [key: string]: string } = {
 
 export function MonthView({ currentDate, events }: MonthViewProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<Partial<Event> | undefined>(undefined);
 
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(currentDate);
@@ -34,8 +34,21 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
   const weekDays = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
 
   const handleDayClick = (day: Date) => {
-    setSelectedDate(day);
+    // Helper to format date to yyyy-MM-ddThh:mm which is required by datetime-local input
+    const formatForInput = (date: Date) => {
+        const d = new Date(date);
+        // Adjust for timezone offset before slicing
+        const tzoffset = d.getTimezoneOffset() * 60000;
+        const localISOTime = (new Date(d.getTime() - tzoffset)).toISOString().slice(0, 16);
+        return localISOTime;
+    }
+    setSelectedEvent({ start: day.toISOString(), end: day.toISOString() });
     setIsModalOpen(true);
+  }
+  
+  const handleFinished = () => {
+    setIsModalOpen(false);
+    setSelectedEvent(undefined);
   }
 
   const getEventsForDay = (day: Date) => {
@@ -81,7 +94,7 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
         })}
         </div>
          <DialogContent>
-            {selectedDate && <EventForm onFinished={() => setIsModalOpen(false)} event={{ start: selectedDate.toISOString() }} />}
+            <EventForm onFinished={handleFinished} event={selectedEvent} />
         </DialogContent>
     </Dialog>
   );
