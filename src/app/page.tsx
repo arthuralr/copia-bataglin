@@ -5,6 +5,8 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { WhatsAppButton } from '@/components/whatsapp-button';
 import { Home, Shield } from 'lucide-react';
 import Link from 'next/link';
+import { ContactForm } from '@/components/contact-form';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function HomePage() {
   return (
@@ -40,6 +42,27 @@ export default function HomePage() {
           </div>
           <PublicGallery />
         </div>
+        
+        <section className="w-full py-12 md:py-24 bg-muted/40">
+            <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
+                <div className="max-w-3xl mx-auto">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl font-headline">
+                                Entre em Contato
+                            </CardTitle>
+                            <CardDescription className="mx-auto max-w-[700px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                                Não encontrou o que procurava? Deixe sua mensagem e nós te ajudaremos a encontrar o imóvel ideal.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <ContactForm />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </section>
+
       </main>
        <WhatsAppButton />
       <footer className="py-6 md:px-8 md:py-0 border-t">
