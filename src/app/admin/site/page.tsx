@@ -219,12 +219,20 @@ export default function ManageSitePage() {
       }
   }
   
-  const handleDeleteCustomImage = async (imageId: string) => {
+  const handleDeleteCustomImage = async (image: CarouselImage) => {
     if (window.confirm('Tem certeza que deseja excluir esta imagem personalizada?')) {
         const db = getDatabase(app);
-        const imageRef = ref(db, `carouselCustomImages/${imageId}`);
+        const imageRef = ref(db, `carouselCustomImages/${image.id}`);
         try {
             await fbRemove(imageRef);
+            // Also remove from selection if it was selected
+            if (selectedImages.has(image.url)) {
+                const newSelection = new Set(selectedImages);
+                newSelection.delete(image.url);
+                setSelectedImages(newSelection);
+                const carouselRef = ref(db, 'homepageCarouselImages');
+                await set(carouselRef, Array.from(newSelection));
+            }
             toast({ title: 'Sucesso', description: 'Imagem personalizada removida.' });
         } catch (error) {
             console.error('Failed to delete custom image:', error);
@@ -286,37 +294,37 @@ export default function ManageSitePage() {
                             </div>
                         ) : (
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                                {allImages.map(({ url, source, id }) => (
-                                <div key={url} className="relative group">
-                                    <label htmlFor={url} className="cursor-pointer">
+                                {allImages.map((image) => (
+                                <div key={image.url} className="relative group">
+                                    <label htmlFor={image.url} className="cursor-pointer">
                                     <Image
-                                        src={url}
+                                        src={image.url}
                                         alt="Imagem para carrossel"
                                         width={300}
                                         height={300}
                                         className={`w-full h-40 object-cover rounded-lg transition-all ${
-                                        selectedImages.has(url) ? 'ring-4 ring-primary ring-offset-2' : 'ring-1 ring-border'
+                                        selectedImages.has(image.url) ? 'ring-4 ring-primary ring-offset-2' : 'ring-1 ring-border'
                                         }`}
                                     />
                                     <div
                                         className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity rounded-lg ${
-                                        selectedImages.has(url) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                                        selectedImages.has(image.url) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                                         }`}
                                     >
                                         <Checkbox
-                                        id={url}
-                                        checked={selectedImages.has(url)}
-                                        onCheckedChange={() => handleSelectImage(url)}
+                                        id={image.url}
+                                        checked={selectedImages.has(image.url)}
+                                        onCheckedChange={() => handleSelectImage(image.url)}
                                         className="h-6 w-6 border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                                         />
                                     </div>
                                     </label>
-                                    {source === 'custom' && (
+                                    {image.source === 'custom' && (
                                         <Button 
                                             variant="destructive" 
                                             size="icon" 
                                             className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100"
-                                            onClick={() => handleDeleteCustomImage(id)}
+                                            onClick={() => handleDeleteCustomImage(image)}
                                         >
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
