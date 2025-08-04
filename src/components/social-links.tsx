@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { getDatabase, ref, onValue } from "firebase/database";
 import { app } from "@/lib/firebase";
-import { Instagram, Facebook, MessageCircle } from "lucide-react";
+import { Instagram, Facebook } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { Skeleton } from "./ui/skeleton";
@@ -52,7 +53,7 @@ export function SocialLinks() {
             {contacts.whatsapp && (
                 <Button asChild variant="ghost" size="icon">
                     <Link href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">
-                        <MessageCircle className="h-5 w-5" />
+                        <FaWhatsapp className="h-5 w-5" />
                         <span className="sr-only">WhatsApp</span>
                     </Link>
                 </Button>
