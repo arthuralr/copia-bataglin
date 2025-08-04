@@ -63,7 +63,7 @@ export type Event = {
   location?: string;
   clientId?: string;
   propertyId?: string;
-  calendarId: 'andre' | 'aniversarios' | 'atende_facil' | 'tarefas';
+  priority: 'baixa' | 'media' | 'alta';
 };
 
 export type CalendarInfo = {

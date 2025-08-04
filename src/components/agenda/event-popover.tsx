@@ -3,7 +3,7 @@
 import { Event } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar, Clock, MapPin, User, Home, Type, Edit, Trash2 } from 'lucide-react';
+import { Calendar, Clock, MapPin, User, Home, Type, Edit, Trash2, AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getDatabase, ref, remove } from 'firebase/database';
@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogTrigger } from '../ui/dialog';
 import { EventForm } from './event-form';
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
 
 interface EventPopoverProps {
   event: Event;
@@ -26,12 +27,17 @@ const eventTypeLabels: { [key: string]: string } = {
   assinatura: 'Assinatura de contrato',
 };
 
-const calendarColors: { [key: string]: string } = {
-    andre: 'bg-blue-500',
-    aniversarios: 'bg-green-500',
-    atende_facil: 'bg-yellow-500',
-    tarefas: 'bg-red-500',
+const priorityColors: { [key: string]: string } = {
+    baixa: 'bg-blue-500 text-blue-500',
+    media: 'bg-yellow-500 text-yellow-500',
+    alta: 'bg-red-500 text-red-500',
 };
+
+const priorityLabels: { [key: string]: string } = {
+    baixa: 'Baixa',
+    media: 'Média',
+    alta: 'Alta',
+}
 
 export function EventPopover({ event, children }: EventPopoverProps) {
   const { toast } = useToast();
@@ -59,7 +65,6 @@ export function EventPopover({ event, children }: EventPopoverProps) {
                 <div className="p-4 space-y-3">
                     <div className="flex items-start justify-between">
                          <h3 className="text-lg font-semibold flex items-center gap-2">
-                             <div className={`w-3 h-3 rounded-full ${calendarColors[event.calendarId] || 'bg-gray-400'}`}></div>
                              {event.title}
                          </h3>
                          <div className="flex gap-1">
@@ -71,6 +76,7 @@ export function EventPopover({ event, children }: EventPopoverProps) {
                     </div>
                     
                     <p className="flex items-center gap-2 text-sm"><Clock className="h-4 w-4 text-muted-foreground" /> {format(new Date(event.start), 'd MMM, HH:mm', { locale: ptBR })} - {format(new Date(event.end), 'HH:mm')}</p>
+                    <p className="flex items-center gap-2 text-sm capitalize"><span className={cn("w-3 h-3 rounded-full", priorityColors[event.priority])}></span> {priorityLabels[event.priority]}</p>
                     <p className="flex items-center gap-2 text-sm"><Type className="h-4 w-4 text-muted-foreground" /> {eventTypeLabels[event.eventType]}</p>
                     {event.location && <p className="flex items-center gap-2 text-sm"><MapPin className="h-4 w-4 text-muted-foreground" /> {event.location}</p>}
                     {event.clientId && <p className="flex items-center gap-2 text-sm"><User className="h-4 w-4 text-muted-foreground" /> Cliente ID: {event.clientId}</p>}

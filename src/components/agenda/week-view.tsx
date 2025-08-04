@@ -9,11 +9,10 @@ interface WeekViewProps {
   events: Event[];
 }
 
-const calendarColors: { [key: string]: string } = {
-    andre: 'bg-blue-500',
-    aniversarios: 'bg-green-500',
-    atende_facil: 'bg-yellow-500',
-    tarefas: 'bg-red-500',
+const priorityColors: { [key: string]: string } = {
+    baixa: 'bg-blue-500',
+    media: 'bg-yellow-500',
+    alta: 'bg-red-500',
 };
 
 
@@ -66,7 +65,7 @@ export function WeekView({ currentDate, events }: WeekViewProps) {
                    <div key={hourIndex} className="h-20 border-t p-1 relative">
                        {hourEvents.map(event => (
                            <EventPopover key={event.id} event={event}>
-                             <div className={cn("text-xs p-1 rounded-md text-white truncate cursor-pointer", calendarColors[event.calendarId] || 'bg-gray-400')}>
+                             <div className={cn("text-xs p-1 rounded-md text-white truncate cursor-pointer", priorityColors[event.priority] || 'bg-gray-400')}>
                                {event.title}
                              </div>
                            </EventPopover>

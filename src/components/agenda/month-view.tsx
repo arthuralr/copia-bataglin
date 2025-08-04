@@ -14,11 +14,10 @@ interface MonthViewProps {
   events: Event[];
 }
 
-const calendarColors: { [key: string]: string } = {
-    andre: 'bg-blue-500',
-    aniversarios: 'bg-green-500',
-    atende_facil: 'bg-yellow-500',
-    tarefas: 'bg-red-500',
+const priorityColors: { [key: string]: string } = {
+    baixa: 'bg-blue-500',
+    media: 'bg-yellow-500',
+    alta: 'bg-red-500',
 };
 
 
@@ -70,7 +69,7 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
                        <EventPopover key={event.id} event={event}>
                            <div 
                              onClick={(e) => e.stopPropagation()} 
-                             className={cn("text-xs p-1 rounded-md text-white truncate", calendarColors[event.calendarId] || 'bg-gray-400')}
+                             className={cn("text-xs p-1 rounded-md text-white truncate", priorityColors[event.priority] || 'bg-gray-400')}
                            >
                             {format(new Date(event.start), 'HH:mm')} {event.title}
                            </div>

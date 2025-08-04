@@ -25,7 +25,7 @@ const formSchema = z.object({
   end: z.string().refine((val) => !isNaN(Date.parse(val)), "Data/Hora de fim inválida."),
   location: z.string().optional(),
   description: z.string().optional(),
-  calendarId: z.enum(['andre', 'aniversarios', 'atende_facil', 'tarefas']).default('andre')
+  priority: z.enum(['baixa', 'media', 'alta']).default('media'),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -74,7 +74,7 @@ export function EventForm({ event, onFinished }: EventFormProps) {
       end: event?.end ? new Date(event.end).toISOString().slice(0, 16) : '',
       location: event?.location || '',
       description: event?.description || '',
-      calendarId: event?.calendarId || 'andre',
+      priority: event?.priority || 'media',
     },
   });
 
@@ -128,22 +128,38 @@ export function EventForm({ event, onFinished }: EventFormProps) {
             )}/>
           </div>
           
-          <FormField control={form.control} name="eventType" render={({ field }) => (
-            <FormItem>
-                <FormLabel>Tipo de Evento</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl>
-                    <SelectContent>
-                        <SelectItem value="reuniao">Reunião com cliente</SelectItem>
-                        <SelectItem value="visita">Visita a imóvel</SelectItem>
-                        <SelectItem value="ligacao">Ligar para cliente</SelectItem>
-                        <SelectItem value="follow-up">Follow-up</SelectItem>
-                        <SelectItem value="assinatura">Assinatura de contrato</SelectItem>
-                    </SelectContent>
-                </Select>
-                <FormMessage />
-            </FormItem>
-          )}/>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField control={form.control} name="eventType" render={({ field }) => (
+              <FormItem>
+                  <FormLabel>Tipo de Evento</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl>
+                      <SelectContent>
+                          <SelectItem value="reuniao">Reunião com cliente</SelectItem>
+                          <SelectItem value="visita">Visita a imóvel</SelectItem>
+                          <SelectItem value="ligacao">Ligar para cliente</SelectItem>
+                          <SelectItem value="follow-up">Follow-up</SelectItem>
+                          <SelectItem value="assinatura">Assinatura de contrato</SelectItem>
+                      </SelectContent>
+                  </Select>
+                  <FormMessage />
+              </FormItem>
+            )}/>
+             <FormField control={form.control} name="priority" render={({ field }) => (
+              <FormItem>
+                  <FormLabel>Prioridade</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl>
+                      <SelectContent>
+                          <SelectItem value="baixa">Baixa</SelectItem>
+                          <SelectItem value="media">Média</SelectItem>
+                          <SelectItem value="alta">Alta</SelectItem>
+                      </SelectContent>
+                  </Select>
+                  <FormMessage />
+              </FormItem>
+            )}/>
+          </div>
             
           <FormField control={form.control} name="clientId" render={({ field }) => (
             <FormItem>
