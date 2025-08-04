@@ -42,6 +42,39 @@ export function EventForm({ event, onFinished }: EventFormProps) {
   const { toast } = useToast();
   const isEditing = !!event?.id;
 
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: '',
+      eventType: 'reuniao',
+      clientId: '',
+      propertyId: '',
+      start: '',
+      end: '',
+      location: '',
+      description: '',
+      priority: 'media',
+    },
+  });
+  
+  // Effect to populate form when editing
+  useEffect(() => {
+     if (event) {
+        form.reset({
+          title: event.title || '',
+          eventType: event.eventType || 'reuniao',
+          clientId: event.clientId || '',
+          propertyId: event.propertyId || '',
+          start: event.start ? new Date(event.start).toISOString().slice(0, 16) : '',
+          end: event.end ? new Date(event.end).toISOString().slice(0, 16) : '',
+          location: event.location || '',
+          description: event.description || '',
+          priority: event.priority || 'media',
+        });
+     }
+  }, [event, form]);
+
+
   useEffect(() => {
     const db = getDatabase(app);
     const clientsRef = ref(db, 'clients');
@@ -63,20 +96,7 @@ export function EventForm({ event, onFinished }: EventFormProps) {
     });
   }, []);
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      title: event?.title || '',
-      eventType: event?.eventType || 'reuniao',
-      clientId: event?.clientId || '',
-      propertyId: event?.propertyId || '',
-      start: event?.start ? new Date(event.start).toISOString().slice(0, 16) : '',
-      end: event?.end ? new Date(event.end).toISOString().slice(0, 16) : '',
-      location: event?.location || '',
-      description: event?.description || '',
-      priority: event?.priority || 'media',
-    },
-  });
+
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
