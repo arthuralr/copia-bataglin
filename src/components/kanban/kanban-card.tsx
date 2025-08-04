@@ -22,8 +22,6 @@ export function KanbanCard({ client, index }: KanbanCardProps) {
     router.push(`/admin/clientes/editar/${client.id}`);
   }
 
-  const hasNoPreferences = !client.interestType && !client.interestPropertyReference;
-
   return (
     <Draggable draggableId={client.id} index={index}>
       {(provided, snapshot) => (
@@ -61,12 +59,10 @@ export function KanbanCard({ client, index }: KanbanCardProps) {
                        </div>
                     )}
 
-                    {hasNoPreferences && (
-                        <Badge variant="secondary" className="text-emerald-700 bg-emerald-500/10 border-emerald-500/20 text-xs w-full justify-center">
-                           <Info className="h-3 w-3 mr-1" />
-                           Edite para adicionar informações
-                        </Badge>
-                    )}
+                    <Badge variant="secondary" className="text-emerald-700 bg-emerald-500/10 border-emerald-500/20 text-xs w-full justify-center">
+                       <Info className="h-3 w-3 mr-1" />
+                       Edite para adicionar informações
+                    </Badge>
                 </CardContent>
             </Card>
         </div>
