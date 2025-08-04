@@ -51,6 +51,8 @@ export type Client = {
   interestType?: 'casa' | 'apartamento' | 'terreno' | '';
   interestBedrooms?: number;
   interestArea?: number;
+  interestPropertyId?: string;
+  interestPropertyReference?: string;
 }
 
 export type Event = {
@@ -64,10 +66,4 @@ export type Event = {
   clientId?: string;
   propertyId?: string;
   priority: 'baixa' | 'media' | 'alta';
-};
-
-export type CalendarInfo = {
-  id: string;
-  label: string;
-  color: string;
 };

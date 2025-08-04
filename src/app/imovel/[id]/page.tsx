@@ -15,6 +15,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
 import { SocialLinks } from '@/components/social-links';
+import { LeadForm } from '@/components/lead-form';
 
 export default function PropertyPage() {
   const params = useParams();
@@ -181,12 +182,14 @@ export default function PropertyPage() {
                     </div>
                   </div>
                    <div>
-                    <h3 className="text-2xl font-semibold font-headline mb-4">Contato</h3>
-                    <div className="space-y-3">
+                    <h3 className="text-2xl font-semibold font-headline mb-4">Fale com o Corretor</h3>
+                    <div className="space-y-3 mb-6">
                        <div className="flex items-center gap-3 text-lg"><User className="h-5 w-5 text-primary"/>{property.realtorName}</div>
                        <div className="flex items-center gap-3 text-lg"><Phone className="h-5 w-5 text-primary"/>{property.realtorPhone}</div>
                        <div className="flex items-center gap-3 text-lg"><Mail className="h-5 w-5 text-primary"/>{property.realtorEmail}</div>
                     </div>
+                    
+                    <LeadForm propertyId={property.id} propertyReference={property.referenceCode} />
                   </div>
                 </div>
 

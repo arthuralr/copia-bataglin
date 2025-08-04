@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { PlusCircle, Trash2, Pencil, User, Mail, Phone, Home, BedDouble, Ruler } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil, User, Mail, Phone, Home } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -56,6 +56,16 @@ export default function AdminClientsPage() {
   };
   
   const getInterestText = (client: Client) => {
+    if (client.interestPropertyId && client.interestPropertyReference) {
+        return (
+            <Button variant="link" asChild className="p-0 h-auto">
+                <Link href={`/imovel/${client.interestPropertyId}`} target="_blank">
+                    {client.interestPropertyReference}
+                </Link>
+            </Button>
+        )
+    }
+
     if (!client.interestType) return 'Nenhum interesse registrado';
 
     let interest = client.interestType.charAt(0).toUpperCase() + client.interestType.slice(1);
@@ -90,8 +100,8 @@ export default function AdminClientsPage() {
         <CardHeader>
           <div className="flex justify-between items-start gap-4">
               <div>
-                <CardTitle>Clientes</CardTitle>
-                <CardDescription>Gerencie seus clientes e leads.</CardDescription>
+                <CardTitle>Clientes e Leads</CardTitle>
+                <CardDescription>Gerencie seus clientes e leads capturados.</CardDescription>
               </div>
               <Button asChild size="sm" className="ml-auto gap-1">
                   <Link href="/admin/clientes/adicionar">
