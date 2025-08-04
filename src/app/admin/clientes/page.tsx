@@ -138,7 +138,6 @@ export default function AdminClientsPage() {
                               </Link>
                            </Button>
                            <Button
-                              aria-haspopup="true"
                               size="icon"
                               variant="ghost"
                               onClick={() => handleDelete(client.id)}
