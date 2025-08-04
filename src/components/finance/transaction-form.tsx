@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { CalendarIcon, Loader2, Plus, Save } from 'lucide-react';
@@ -11,7 +11,7 @@ import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/di
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { getDatabase, ref, push, update, serverTimestamp, get } from 'firebase/database';
+import { getDatabase, ref, push, update, serverTimestamp, get, query, orderByChild, equalTo } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import type { Transaction, Category, Property } from '@/types';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -65,21 +65,56 @@ export function TransactionForm({ transaction, onFinished }: TransactionFormProp
     const categoriesRef = ref(db, 'financialCategories');
     const propertiesRef = ref(db, 'properties');
 
-    get(categoriesRef).then(snapshot => {
-        if(snapshot.exists()) {
-            const data = snapshot.val();
-            const list = Object.keys(data).map(key => ({ ...data[key], id: key }));
-            setLocalCategories(list);
+    const ensureDefaultCategories = async (existingCategories: Category[]) => {
+        const defaults = [
+            { name: 'Venda de Imóvel', type: 'income' },
+            { name: 'Custo Operacional', type: 'expense' }
+        ];
+
+        for (const def of defaults) {
+            const exists = existingCategories.some(c => c.name === def.name && c.type === def.type);
+            if (!exists) {
+                try {
+                    const newCatRef = push(categoriesRef, def);
+                    existingCategories.push({ ...def, id: newCatRef.key! });
+                } catch (error) {
+                    console.error(`Failed to add default category ${def.name}:`, error);
+                }
+            }
         }
-    });
-    get(propertiesRef).then(snapshot => {
-        if(snapshot.exists()) {
-            const data = snapshot.val();
-            const list = Object.keys(data).map(key => ({ ...data[key], id: key }));
-            setLocalProperties(list);
+        return existingCategories;
+    };
+
+    const fetchData = async () => {
+        try {
+            const [categoriesSnapshot, propertiesSnapshot] = await Promise.all([
+                get(categoriesRef),
+                get(propertiesRef)
+            ]);
+
+            let categoriesList: Category[] = [];
+            if (categoriesSnapshot.exists()) {
+                const data = categoriesSnapshot.val();
+                categoriesList = Object.keys(data).map(key => ({ ...data[key], id: key }));
+            }
+            
+            categoriesList = await ensureDefaultCategories(categoriesList);
+            setLocalCategories(categoriesList);
+
+            if (propertiesSnapshot.exists()) {
+                const data = propertiesSnapshot.val();
+                const list = Object.keys(data).map(key => ({ ...data[key], id: key }));
+                setLocalProperties(list);
+            }
+
+        } catch (error) {
+            console.error("Error fetching initial data for transaction form:", error);
+            toast({ title: "Erro ao carregar dados", description: "Não foi possível buscar as categorias e imóveis.", variant: "destructive" });
         }
-    });
-  }, []);
+    };
+
+    fetchData();
+  }, [toast]);
   
   const transactionType = form.watch('type');
   
@@ -262,7 +297,7 @@ export function TransactionForm({ transaction, onFinished }: TransactionFormProp
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Associar a um Imóvel (Opcional)</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value ?? ''}>
                                 <FormControl><SelectTrigger><SelectValue placeholder="Selecione um imóvel vendido..." /></SelectTrigger></FormControl>
                                 <SelectContent>
                                     {localProperties.map(p => <SelectItem key={p.id} value={p.id}>{`${p.referenceCode} - ${p.propertyType}`}</SelectItem>)}
