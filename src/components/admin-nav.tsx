@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign } from 'lucide-react';
+import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/auth-context';
 import { cn } from '@/lib/utils';
@@ -44,6 +44,7 @@ export function AdminNav() {
     { href: '/admin/imoveis', label: 'Imóveis', icon: Package },
     { href: '/admin/leads', label: 'Leads', icon: Target, notificationCount: newLeadsCount },
     { href: '/admin/clientes', label: 'Clientes', icon: Users },
+    { href: '/admin/sugestoes', label: 'Sugestões', icon: Lightbulb },
     { href: '/admin/agenda', label: 'Agenda', icon: Calendar },
     { href: '/admin/financeiro', label: 'Financeiro', icon: DollarSign },
     { href: '/admin/site', label: 'Site', icon: Settings },

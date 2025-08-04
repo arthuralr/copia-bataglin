@@ -23,6 +23,8 @@ const formSchema = z.object({
   interestType: z.enum(['', 'casa', 'apartamento', 'terreno']).optional(),
   interestBedrooms: z.coerce.number().optional(),
   interestArea: z.coerce.number().optional(),
+  interestMinPrice: z.coerce.number().optional(),
+  interestMaxPrice: z.coerce.number().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -45,6 +47,8 @@ export function ClientForm() {
         interestType: '',
         interestBedrooms: undefined,
         interestArea: undefined,
+        interestMinPrice: undefined,
+        interestMaxPrice: undefined,
     },
   });
 
@@ -63,6 +67,8 @@ export function ClientForm() {
             interestType: data.interestType || '',
             interestBedrooms: data.interestBedrooms ?? undefined,
             interestArea: data.interestArea ?? undefined,
+            interestMinPrice: data.interestMinPrice ?? undefined,
+            interestMaxPrice: data.interestMaxPrice ?? undefined,
           });
         } else {
            toast({ title: "Erro", description: "Cliente não encontrado.", variant: "destructive" });
@@ -133,7 +139,7 @@ export function ClientForm() {
             </div>
 
             <div>
-                <h3 className="text-lg font-medium mb-2">Imóvel de Interesse (Opcional)</h3>
+                <h3 className="text-lg font-medium mb-2">Preferências de Imóvel (Opcional)</h3>
                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                     <FormField control={form.control} name="interestType" render={({ field }) => (
                         <FormItem>
@@ -162,6 +168,14 @@ export function ClientForm() {
 
                     <FormField control={form.control} name="interestArea" render={({ field }) => (
                         <FormItem><FormLabel>Área (m²)</FormLabel><FormControl><Input type="number" placeholder="Ex: 120" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                    )}/>
+                 </div>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 mt-4 border rounded-lg">
+                    <FormField control={form.control} name="interestMinPrice" render={({ field }) => (
+                        <FormItem><FormLabel>Preço Mínimo (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 300000" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                    )}/>
+                    <FormField control={form.control} name="interestMaxPrice" render={({ field }) => (
+                        <FormItem><FormLabel>Preço Máximo (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 500000" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
                     )}/>
                  </div>
             </div>
