@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Calendar } from '../ui/calendar';
 import { Textarea } from '../ui/textarea';
+import { Label } from '../ui/label';
 
 const formSchema = z.object({
   type: z.enum(['income', 'expense'], { required_error: 'O tipo é obrigatório.' }),
@@ -97,7 +98,7 @@ export function TransactionForm({ transaction, onFinished, categories, propertie
     
     // Remove empty propertyId
     if(!transactionData.propertyId) {
-        delete transactionData.propertyId;
+        delete (transactionData as Partial<typeof transactionData>).propertyId;
     }
 
     try {
