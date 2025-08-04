@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Package, Settings, LogOut, Users, Calendar, Target } from 'lucide-react';
+import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/auth-context';
 import { cn } from '@/lib/utils';
@@ -45,6 +45,7 @@ export function AdminNav() {
     { href: '/admin/leads', label: 'Leads', icon: Target, notificationCount: newLeadsCount },
     { href: '/admin/clientes', label: 'Clientes', icon: Users },
     { href: '/admin/agenda', label: 'Agenda', icon: Calendar },
+    { href: '/admin/financeiro', label: 'Financeiro', icon: DollarSign },
     { href: '/admin/site', label: 'Site', icon: Settings },
   ];
 
@@ -65,7 +66,8 @@ export function AdminNav() {
                 href={item.href}
                 className={cn(
                   'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
-                  pathname === item.href && 'bg-muted text-primary'
+                  pathname.startsWith(item.href) && item.href !== '/admin' && 'bg-muted text-primary',
+                  pathname === '/admin' && item.href === '/admin' && 'bg-muted text-primary'
                 )}
               >
                 <item.icon className="h-4 w-4" />

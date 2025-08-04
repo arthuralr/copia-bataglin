@@ -69,3 +69,20 @@ export type Event = {
   propertyId?: string;
   priority: 'baixa' | 'media' | 'alta';
 };
+
+export type Transaction = {
+  id: string;
+  type: 'income' | 'expense';
+  description: string;
+  amount: number;
+  date: string; // ISO String
+  categoryId: string;
+  propertyId?: string;
+  createdAt: number;
+};
+
+export type Category = {
+    id: string;
+    name: string;
+    type: 'income' | 'expense';
+}
