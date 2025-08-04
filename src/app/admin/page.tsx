@@ -5,11 +5,11 @@ import { useState, useEffect } from 'react';
 import { getDatabase, ref, onValue, query, orderByChild, startAt } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building, Images, Users, CalendarCheck, Target } from 'lucide-react';
+import { Building, Images, Users, CalendarCheck, Target, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { Event, Client } from '@/types';
-import { format } from 'date-fns';
+import type { Event, Client, Transaction } from '@/types';
+import { format, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 export default function AdminDashboardPage() {
@@ -19,21 +19,20 @@ export default function AdminDashboardPage() {
   const [nextEvent, setNextEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Financial State
+  const [monthlyIncome, setMonthlyIncome] = useState(0);
+  const [monthlyExpense, setMonthlyExpense] = useState(0);
+  const [loadingFinancial, setLoadingFinancial] = useState(true);
+
   useEffect(() => {
     const db = getDatabase(app);
     
-    // Fetch properties
     const propertiesRef = ref(db, 'properties');
     const unsubscribeProperties = onValue(propertiesRef, (snapshot) => {
-      if (snapshot.exists()) {
-        setPropertyCount(Object.keys(snapshot.val()).length);
-      } else {
-        setPropertyCount(0);
-      }
-      setLoading(false);
+      setPropertyCount(snapshot.exists() ? Object.keys(snapshot.val()).length : 0);
+      setLoading(false); // General loading
     });
 
-    // Fetch clients and leads
     const clientsRef = ref(db, 'clients');
     const unsubscribeClients = onValue(clientsRef, (snapshot) => {
         if (snapshot.exists()) {
@@ -48,7 +47,6 @@ export default function AdminDashboardPage() {
         }
     });
     
-    // Fetch next event
     const eventsRef = query(ref(db, 'events'), orderByChild('start'), startAt(new Date().toISOString()));
     const unsubscribeEvents = onValue(eventsRef, (snapshot) => {
         if(snapshot.exists()) {
@@ -56,11 +54,36 @@ export default function AdminDashboardPage() {
             const upcomingEvents = Object.keys(data)
                 .map(key => ({ id: key, ...data[key] }))
                 .sort((a,b) => new Date(a.start).getTime() - new Date(b.start).getTime());
-            
             setNextEvent(upcomingEvents[0] || null);
         } else {
             setNextEvent(null);
         }
+    });
+
+    const transactionsRef = ref(db, 'transactions');
+    const unsubscribeTransactions = onValue(transactionsRef, (snapshot) => {
+        const now = new Date();
+        const monthStart = startOfMonth(now);
+        const monthEnd = endOfMonth(now);
+        let income = 0;
+        let expense = 0;
+
+        if (snapshot.exists()) {
+            const allTransactions: Transaction[] = Object.values(snapshot.val());
+            allTransactions.forEach(t => {
+                const transactionDate = new Date(t.date);
+                if (isWithinInterval(transactionDate, { start: monthStart, end: monthEnd })) {
+                    if (t.type === 'income') {
+                        income += t.amount;
+                    } else {
+                        expense += t.amount;
+                    }
+                }
+            });
+        }
+        setMonthlyIncome(income);
+        setMonthlyExpense(expense);
+        setLoadingFinancial(false);
     });
 
 
@@ -68,16 +91,54 @@ export default function AdminDashboardPage() {
         unsubscribeProperties();
         unsubscribeClients();
         unsubscribeEvents();
+        unsubscribeTransactions();
     };
   }, []);
 
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    }).format(value);
+  };
 
   return (
     <>
       <div className="flex items-center mb-6">
         <h1 className="text-lg font-semibold md:text-2xl">Painel de Controle</h1>
       </div>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      
+       <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="text-xl">Resumo do Mês Atual</CardTitle>
+          <CardDescription>Balanço de receitas e despesas para {format(new Date(), 'MMMM', { locale: ptBR })}.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-6 sm:grid-cols-3">
+          <div className="flex items-center gap-4">
+            <TrendingUp className="h-10 w-10 text-emerald-500" />
+            <div>
+              <p className="text-sm text-muted-foreground">Receita do Mês</p>
+              {loadingFinancial ? <Skeleton className="h-7 w-32 mt-1" /> : <p className="text-2xl font-bold">{formatCurrency(monthlyIncome)}</p>}
+            </div>
+          </div>
+           <div className="flex items-center gap-4">
+            <TrendingDown className="h-10 w-10 text-rose-500" />
+            <div>
+              <p className="text-sm text-muted-foreground">Despesa do Mês</p>
+              {loadingFinancial ? <Skeleton className="h-7 w-32 mt-1" /> : <p className="text-2xl font-bold">{formatCurrency(monthlyExpense)}</p>}
+            </div>
+          </div>
+           <div className="flex items-center gap-4">
+            <DollarSign className="h-10 w-10 text-primary" />
+            <div>
+              <p className="text-sm text-muted-foreground">Saldo do Mês</p>
+              {loadingFinancial ? <Skeleton className="h-7 w-32 mt-1" /> : <p className="text-2xl font-bold">{formatCurrency(monthlyIncome - monthlyExpense)}</p>}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">
