@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { getDatabase, ref, onValue, remove } from 'firebase/database';
+import { getDatabase, ref, onValue, remove, update } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import type { Client } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -27,16 +27,28 @@ export default function AdminLeadsPage() {
 
     const unsubscribeLeads = onValue(clientsRef, (snapshot) => {
       const data = snapshot.val();
+      const updates: { [key: string]: any } = {};
+      const leadList: Client[] = [];
+      
       if (data) {
-        const leadList = Object.keys(data)
-          .map((key) => ({
-            id: key,
-            ...data[key],
-          }))
-          // Filter to show only leads
-          .filter(client => client.lead)
-          .sort((a, b) => b.createdAt - a.createdAt);
+        Object.keys(data).forEach(key => {
+          const client = { id: key, ...data[key] };
+          if (client.lead) {
+            leadList.push(client);
+            // Mark unread leads as read
+            if (client.viewed === false) {
+              updates[`clients/${key}/viewed`] = true;
+            }
+          }
+        });
+        
+        leadList.sort((a, b) => b.createdAt - a.createdAt);
         setLeads(leadList);
+        
+        // Apply the updates to mark leads as viewed
+        if (Object.keys(updates).length > 0) {
+          update(ref(db), updates);
+        }
       } else {
         setLeads([]);
       }

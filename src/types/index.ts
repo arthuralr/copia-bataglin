@@ -48,6 +48,7 @@ export type Client = {
   phone: string;
   createdAt: number;
   lead?: boolean;
+  viewed?: boolean;
   // New interest fields
   interestType?: 'casa' | 'apartamento' | 'terreno' | '';
   interestBedrooms?: number;

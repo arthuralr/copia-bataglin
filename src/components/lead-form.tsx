@@ -52,6 +52,7 @@ export function LeadForm({ propertyId, propertyReference }: LeadFormProps) {
       interestPropertyId: propertyId,
       interestPropertyReference: propertyReference,
       lead: true, // Mark this entry as a lead
+      viewed: false, // Mark as unread
     };
 
     try {

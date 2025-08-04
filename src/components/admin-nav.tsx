@@ -5,11 +5,34 @@ import { Home, Package, Settings, LogOut, Users, Calendar, Target } from 'lucide
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/auth-context';
 import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
+import { getDatabase, ref, onValue } from 'firebase/database';
+import { app } from '@/lib/firebase';
+import type { Client } from '@/types';
 
 export function AdminNav() {
   const pathname = usePathname();
   const { logout } = useAuth();
   const router = useRouter();
+  const [newLeadsCount, setNewLeadsCount] = useState(0);
+
+  useEffect(() => {
+    const db = getDatabase(app);
+    const clientsRef = ref(db, 'clients');
+    const unsubscribe = onValue(clientsRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        const unreadLeads = Object.values(data as { [key: string]: Client }).filter(
+          (client) => client.lead && client.viewed === false
+        );
+        setNewLeadsCount(unreadLeads.length);
+      } else {
+        setNewLeadsCount(0);
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -19,7 +42,7 @@ export function AdminNav() {
   const navItems = [
     { href: '/admin', label: 'Painel', icon: Home },
     { href: '/admin/imoveis', label: 'Imóveis', icon: Package },
-    { href: '/admin/leads', label: 'Leads', icon: Target },
+    { href: '/admin/leads', label: 'Leads', icon: Target, notificationCount: newLeadsCount },
     { href: '/admin/clientes', label: 'Clientes', icon: Users },
     { href: '/admin/agenda', label: 'Agenda', icon: Calendar },
     { href: '/admin/site', label: 'Site', icon: Settings },
@@ -47,6 +70,11 @@ export function AdminNav() {
               >
                 <item.icon className="h-4 w-4" />
                 {item.label}
+                {item.notificationCount && item.notificationCount > 0 && (
+                  <span className="ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+                    {item.notificationCount}
+                  </span>
+                )}
               </Link>
             ))}
           </nav>
