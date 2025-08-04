@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { add, sub, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { AgendaHeader } from '@/components/agenda/agenda-header';
-import { AgendaSidebar } from '@/components/agenda/agenda-sidebar';
 import { MonthView } from '@/components/agenda/month-view';
 import { WeekView } from '@/components/agenda/week-view';
 import { DayView } from '@/components/agenda/day-view';
@@ -13,9 +12,6 @@ import { getDatabase, ref, onValue } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import { useEffect } from 'react';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Button } from '@/components/ui/button';
-import { PanelLeft } from 'lucide-react';
 
 export type ViewType = 'month' | 'week' | 'day';
 
@@ -24,7 +20,6 @@ export default function AgendaPage() {
   const [view, setView] = useState<ViewType>('month');
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
 
    useEffect(() => {
@@ -76,16 +71,6 @@ export default function AgendaPage() {
       return format(currentDate, short ? "d MMM yyyy" : "d 'de' MMMM 'de' yyyy", { locale: ptBR });
   }
 
-  const sidebarContent = (
-      <AgendaSidebar 
-        currentDate={currentDate} 
-        onDateSelect={(date) => {
-          setCurrentDate(date);
-          if (!isDesktop) setIsSidebarOpen(false);
-        }}
-      />
-  );
-
   return (
     <div className="flex h-full w-full flex-col">
        <AgendaHeader
@@ -96,18 +81,8 @@ export default function AgendaPage() {
           view={view}
           onViewChange={setView}
           isDesktop={isDesktop}
-          onSidebarToggle={() => setIsSidebarOpen(true)}
         />
       <div className="flex flex-1 overflow-hidden">
-        {isDesktop ? (
-          sidebarContent
-        ) : (
-          <Sheet open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
-             <SheetContent side="left" className="p-0 w-80">
-                {sidebarContent}
-             </SheetContent>
-          </Sheet>
-        )}
         <main className="flex-1 overflow-y-auto p-2 md:p-4">
           {loading ? (
             <div className="w-full h-full flex items-center justify-center">Carregando...</div>
