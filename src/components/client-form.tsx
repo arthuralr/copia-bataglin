@@ -33,9 +33,8 @@ export function ClientForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const { toast } = useToast();
-  const params = useParams();
   const router = useRouter();
-  const clientId = params.id as string;
+  const { id: clientId } = useParams() as { id: string };
   const isEditing = !!clientId;
 
   const form = useForm<FormValues>({
@@ -107,7 +106,7 @@ export function ClientForm() {
             toast({ title: "Cliente Atualizado!", description: "As informações do cliente foram salvas." });
         } else {
             const clientsRef = ref(db, 'clients');
-            const newClient = { ...clientData, createdAt: serverTimestamp() };
+            const newClient = { ...clientData, createdAt: serverTimestamp(), lead: false };
             await push(clientsRef, newClient);
             toast({ title: "Cliente Adicionado!", description: "O novo cliente foi cadastrado." });
         }
