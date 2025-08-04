@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { X, DollarSign } from 'lucide-react';
+import { X, DollarSign, Home, MapPin } from 'lucide-react';
 import type { Property } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -32,7 +32,7 @@ export function PropertyCard({ property, onDelete, showDelete = false }: Propert
         <CardContent className="p-0">
             <Image
               src={mainImage}
-              alt={property.name || 'Imagem do imóvel'}
+              alt={property.propertyType || 'Imagem do imóvel'}
               width={400}
               height={400}
               className="aspect-square object-cover transition-transform duration-300 ease-in-out"
@@ -41,8 +41,8 @@ export function PropertyCard({ property, onDelete, showDelete = false }: Propert
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
             
             <div className="absolute bottom-0 left-0 p-4 w-full">
-                <h3 className="text-lg font-bold text-white shadow-sm truncate">{property.name}</h3>
-                <p className="text-sm text-white/90 shadow-sm truncate">{property.location}</p>
+                <h3 className="text-lg font-bold text-white shadow-sm truncate flex items-center gap-2"><Home className="h-4 w-4" />{property.propertyType}</h3>
+                <p className="text-sm text-white/90 shadow-sm truncate flex items-center gap-2"><MapPin className="h-4 w-4" />{property.neighborhood}, {property.city}</p>
                 <div className="flex items-center gap-1 text-white font-bold mt-2">
                    <DollarSign className="h-4 w-4" />
                    <span>{property.price.toLocaleString('pt-BR')}</span>

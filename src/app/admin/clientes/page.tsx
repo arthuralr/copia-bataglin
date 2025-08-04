@@ -58,17 +58,17 @@ export default function AdminClientsPage() {
   };
   
   const getInterestText = (client: Client) => {
-    if (!client.interestType) return 'Nenhum interesse registrado';
-
+    if (!client.interestType || client.interestType === '') return 'Nenhum interesse registrado';
+  
     let interest = client.interestType.charAt(0).toUpperCase() + client.interestType.slice(1);
     const details = [];
     if (client.interestType !== 'terreno' && client.interestBedrooms) {
-        details.push(`${client.interestBedrooms} dorms`);
+      details.push(`${client.interestBedrooms} dorm(s)`);
     }
     if (client.interestArea) {
-        details.push(`${client.interestArea}m²`);
+      details.push(`${client.interestArea}m²`);
     }
-
+  
     return details.length > 0 ? `${interest} (${details.join(', ')})` : interest;
   }
 

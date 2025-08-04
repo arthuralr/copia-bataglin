@@ -85,8 +85,15 @@ export function PropertyEditor() {
         form.reset({
           ...data,
           price: data.price ?? undefined,
+          iptu: data.iptu ?? undefined,
+          condoFee: data.condoFee ?? undefined,
+          totalArea: data.totalArea ?? undefined,
+          usefulArea: data.usefulArea ?? undefined,
           bedrooms: data.bedrooms ?? undefined,
           bathrooms: data.bathrooms ?? undefined,
+          parkingSpaces: data.parkingSpaces ?? undefined,
+          latitude: data.latitude ?? undefined,
+          longitude: data.longitude ?? undefined,
           files: undefined,
           existingImageUrls: data.imageUrls || [],
         });
@@ -284,10 +291,10 @@ export function PropertyEditor() {
                         <FormItem><FormLabel>CEP</FormLabel><FormControl><Input placeholder="Ex: 01000000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="latitude" render={({ field }) => (
-                        <FormItem><FormLabel>Latitude</FormLabel><FormControl><Input type="number" step="any" placeholder="Ex: -23.5505" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Latitude</FormLabel><FormControl><Input type="number" step="any" placeholder="Ex: -23.5505" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="longitude" render={({ field }) => (
-                        <FormItem><FormLabel>Longitude</FormLabel><FormControl><Input type="number" step="any" placeholder="Ex: -46.6333" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Longitude</FormLabel><FormControl><Input type="number" step="any" placeholder="Ex: -46.6333" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )}/>
                 </div>
               </div>
