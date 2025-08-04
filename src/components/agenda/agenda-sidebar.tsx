@@ -45,15 +45,16 @@ export function AgendaSidebar({ currentDate, onDateSelect, selectedCalendars, on
                     <EventForm onFinished={() => setIsModalOpen(false)} />
                 </DialogContent>
             </Dialog>
-
-            <Calendar
-                mode="single"
-                selected={currentDate}
-                onSelect={(date) => date && onDateSelect(date)}
-                className="rounded-md border"
-                month={currentDate}
-                onMonthChange={onDateSelect}
-            />
+            <div className="flex justify-center">
+              <Calendar
+                  mode="single"
+                  selected={currentDate}
+                  onSelect={(date) => date && onDateSelect(date)}
+                  className="rounded-md border"
+                  month={currentDate}
+                  onMonthChange={onDateSelect}
+              />
+            </div>
             <div className="space-y-2">
                 <h3 className="font-semibold text-sm">Minhas agendas</h3>
                 {calendars.map(cal => (
