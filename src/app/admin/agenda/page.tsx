@@ -12,6 +12,10 @@ import { Event } from '@/types';
 import { getDatabase, ref, onValue } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import { useEffect } from 'react';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { PanelLeft } from 'lucide-react';
 
 export type ViewType = 'month' | 'week' | 'day';
 
@@ -20,6 +24,8 @@ export default function AgendaPage() {
   const [view, setView] = useState<ViewType>('month');
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
    useEffect(() => {
     const db = getDatabase(app);
@@ -57,36 +63,61 @@ export default function AgendaPage() {
     setCurrentDate(new Date());
   };
   
-  const dateTitle = () => {
-      if (view === 'month') return format(currentDate, "MMMM 'de' yyyy", { locale: ptBR });
+  const dateTitle = (short = false) => {
+      if (view === 'month') {
+        return format(currentDate, short ? 'MMM yyyy' : "MMMM 'de' yyyy", { locale: ptBR });
+      }
       if (view === 'week') {
            const start = format(currentDate, 'd');
-           const end = format(add(currentDate, { days: 6 }), 'd');
+           const end = format(add(currentDate, { days: 6 }), 'd MMM');
            const monthYear = format(currentDate, "MMMM 'de' yyyy", { locale: ptBR });
-           return `${start} - ${end} de ${monthYear}`;
+           return short ? `${start} - ${end}` : `${start} - ${format(add(currentDate, { days: 6 }), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}`;
       }
-      return format(currentDate, "d 'de' MMMM 'de' yyyy", { locale: ptBR });
+      return format(currentDate, short ? "d MMM yyyy" : "d 'de' MMMM 'de' yyyy", { locale: ptBR });
   }
 
-  return (
-    <div className="grid h-full w-full grid-cols-[256px_1fr] bg-background text-foreground">
+  const sidebarContent = (
       <AgendaSidebar 
         currentDate={currentDate} 
-        onDateSelect={setCurrentDate}
+        onDateSelect={(date) => {
+          setCurrentDate(date);
+          if (!isDesktop) setIsSidebarOpen(false);
+        }}
       />
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <AgendaHeader
-          currentDateTitle={dateTitle()}
+  );
+
+  return (
+    <div className="flex h-full w-full flex-col">
+       <AgendaHeader
+          currentDateTitle={dateTitle(!isDesktop)}
           onPrev={handlePrev}
           onNext={handleNext}
           onToday={handleToday}
           view={view}
           onViewChange={setView}
+          isDesktop={isDesktop}
+          onSidebarToggle={() => setIsSidebarOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto p-4">
-          {view === 'month' && <MonthView currentDate={currentDate} events={events} />}
-          {view === 'week' && <WeekView currentDate={currentDate} events={events} />}
-          {view === 'day' && <DayView currentDate={currentDate} events={events} />}
+      <div className="flex flex-1 overflow-hidden">
+        {isDesktop ? (
+          sidebarContent
+        ) : (
+          <Sheet open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
+             <SheetContent side="left" className="p-0 w-80">
+                {sidebarContent}
+             </SheetContent>
+          </Sheet>
+        )}
+        <main className="flex-1 overflow-y-auto p-2 md:p-4">
+          {loading ? (
+            <div className="w-full h-full flex items-center justify-center">Carregando...</div>
+          ) : (
+            <>
+              {view === 'month' && <MonthView currentDate={currentDate} events={events} />}
+              {view === 'week' && <WeekView currentDate={currentDate} events={events} />}
+              {view === 'day' && <DayView currentDate={currentDate} events={events} />}
+            </>
+          )}
         </main>
       </div>
     </div>

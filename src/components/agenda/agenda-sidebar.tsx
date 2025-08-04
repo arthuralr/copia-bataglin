@@ -16,7 +16,7 @@ export function AgendaSidebar({ currentDate, onDateSelect }: AgendaSidebarProps)
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     return (
-        <aside className="w-64 border-r p-4 space-y-6">
+        <aside className="w-full lg:w-64 lg:border-r p-4 space-y-6 flex-shrink-0 bg-background">
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <DialogTrigger asChild>
                     <Button size="lg" className="w-full">

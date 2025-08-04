@@ -15,9 +15,9 @@ interface MonthViewProps {
 }
 
 const priorityColors: { [key: string]: string } = {
-    baixa: 'bg-blue-500',
-    media: 'bg-yellow-500',
-    alta: 'bg-red-500',
+    baixa: 'bg-blue-500 hover:bg-blue-600',
+    media: 'bg-yellow-500 hover:bg-yellow-600',
+    alta: 'bg-red-500 hover:bg-red-600',
 };
 
 
@@ -34,10 +34,8 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
   const weekDays = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
 
   const handleDayClick = (day: Date) => {
-    // Helper to format date to yyyy-MM-ddThh:mm which is required by datetime-local input
     const formatForInput = (date: Date) => {
         const d = new Date(date);
-        // Adjust for timezone offset before slicing
         const tzoffset = d.getTimezoneOffset() * 60000;
         const localISOTime = (new Date(d.getTime() - tzoffset)).toISOString().slice(0, 16);
         return localISOTime;
@@ -58,9 +56,9 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
 
   return (
     <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <div className="grid grid-cols-7 border-t border-l">
+        <div className="grid grid-cols-7 border-t border-l bg-background">
         {weekDays.map(day => (
-            <div key={day} className="text-center font-semibold text-xs py-2 border-r border-b">
+            <div key={day} className="text-center font-semibold text-xs py-2 border-r border-b text-muted-foreground">
             {day}
             </div>
         ))}
@@ -69,12 +67,12 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
             return (
             <div
                 key={index}
-                className={cn('h-36 border-r border-b p-1 overflow-hidden flex flex-col', {
-                'bg-muted/40': !isSameMonth(day, currentDate),
+                className={cn('h-28 md:h-36 border-r border-b p-1 overflow-hidden flex flex-col cursor-pointer hover:bg-muted/50 transition-colors duration-200', {
+                'bg-muted/30': !isSameMonth(day, currentDate),
                 })}
                 onClick={() => handleDayClick(day)}
             >
-                <span className={cn('font-medium', { 'text-primary font-bold': isToday(day) })}>
+                <span className={cn('font-medium text-sm self-end md:self-start', { 'text-primary font-bold bg-primary/20 rounded-full h-6 w-6 flex items-center justify-center': isToday(day) })}>
                 {format(day, 'd')}
                 </span>
                 <div className="flex-1 overflow-y-auto space-y-1 mt-1 pr-1">
@@ -84,7 +82,7 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
                              onClick={(e) => e.stopPropagation()} 
                              className={cn("text-xs p-1 rounded-md text-white truncate", priorityColors[event.priority] || 'bg-gray-400')}
                            >
-                            {format(new Date(event.start), 'HH:mm')} {event.title}
+                            <span className="hidden md:inline">{format(new Date(event.start), 'HH:mm')}</span> {event.title}
                            </div>
                        </EventPopover>
                     ))}
