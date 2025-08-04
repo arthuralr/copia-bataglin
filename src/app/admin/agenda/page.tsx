@@ -69,7 +69,7 @@ export default function AgendaPage() {
   }
 
   return (
-    <div className="flex h-full w-full bg-background text-foreground overflow-hidden">
+    <div className="grid h-full w-full grid-cols-[256px_1fr] bg-background text-foreground">
       <AgendaSidebar 
         currentDate={currentDate} 
         onDateSelect={setCurrentDate}

@@ -27,16 +27,14 @@ export function AgendaSidebar({ currentDate, onDateSelect }: AgendaSidebarProps)
                     <EventForm onFinished={() => setIsModalOpen(false)} />
                 </DialogContent>
             </Dialog>
-            <div className="flex justify-center">
-              <Calendar
-                  mode="single"
-                  selected={currentDate}
-                  onSelect={(date) => date && onDateSelect(date)}
-                  className="rounded-md border"
-                  month={currentDate}
-                  onMonthChange={onDateSelect}
-              />
-            </div>
+            <Calendar
+                mode="single"
+                selected={currentDate}
+                onSelect={(date) => date && onDateSelect(date)}
+                className="rounded-md border"
+                month={currentDate}
+                onMonthChange={onDateSelect}
+            />
         </aside>
     )
 }
