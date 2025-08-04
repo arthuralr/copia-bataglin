@@ -20,12 +20,6 @@ export default function AgendaPage() {
   const [view, setView] = useState<ViewType>('month');
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCalendars, setSelectedCalendars] = useState<Record<string, boolean>>({
-      'andre': true,
-      'aniversarios': true,
-      'atende_facil': true,
-      'tarefas': true,
-  });
 
    useEffect(() => {
     const db = getDatabase(app);
@@ -63,8 +57,6 @@ export default function AgendaPage() {
     setCurrentDate(new Date());
   };
   
-  const filteredEvents = events.filter(event => selectedCalendars[event.calendarId]);
-
   const dateTitle = () => {
       if (view === 'month') return format(currentDate, "MMMM 'de' yyyy", { locale: ptBR });
       if (view === 'week') {
@@ -81,8 +73,6 @@ export default function AgendaPage() {
       <AgendaSidebar 
         currentDate={currentDate} 
         onDateSelect={setCurrentDate}
-        selectedCalendars={selectedCalendars}
-        onCalendarToggle={setSelectedCalendars}
       />
       <div className="flex flex-1 flex-col overflow-hidden">
         <AgendaHeader
@@ -94,9 +84,9 @@ export default function AgendaPage() {
           onViewChange={setView}
         />
         <main className="flex-1 overflow-y-auto p-4">
-          {view === 'month' && <MonthView currentDate={currentDate} events={filteredEvents} />}
-          {view === 'week' && <WeekView currentDate={currentDate} events={filteredEvents} />}
-          {view === 'day' && <DayView currentDate={currentDate} events={filteredEvents} />}
+          {view === 'month' && <MonthView currentDate={currentDate} events={events} />}
+          {view === 'week' && <WeekView currentDate={currentDate} events={events} />}
+          {view === 'day' && <DayView currentDate={currentDate} events={events} />}
         </main>
       </div>
     </div>
