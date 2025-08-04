@@ -25,13 +25,13 @@ const formSchema = z.object({
   end: z.string().refine((val) => !isNaN(Date.parse(val)), "Data/Hora de fim inválida."),
   location: z.string().optional(),
   description: z.string().optional(),
-  calendarId: z.enum(['andre', 'aniversarios', 'atende_facil', 'tarefas'])
+  calendarId: z.enum(['andre', 'aniversarios', 'atende_facil', 'tarefas']).default('andre')
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
 interface EventFormProps {
-    event?: Event;
+    event?: Partial<Event>;
     onFinished: () => void;
 }
 
@@ -40,7 +40,7 @@ export function EventForm({ event, onFinished }: EventFormProps) {
   const [clients, setClients] = useState<Client[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
   const { toast } = useToast();
-  const isEditing = !!event;
+  const isEditing = !!event?.id;
 
   useEffect(() => {
     const db = getDatabase(app);
@@ -48,10 +48,18 @@ export function EventForm({ event, onFinished }: EventFormProps) {
     const propertiesRef = ref(db, 'properties');
 
     get(clientsRef).then(snapshot => {
-        if(snapshot.exists()) setClients(Object.values(snapshot.val()));
+        if(snapshot.exists()) {
+            const data = snapshot.val();
+            const clientList = Object.keys(data).map(key => ({ ...data[key], id: key }));
+            setClients(clientList);
+        }
     });
     get(propertiesRef).then(snapshot => {
-        if(snapshot.exists()) setProperties(Object.values(snapshot.val()));
+        if(snapshot.exists()) {
+            const data = snapshot.val();
+            const propertyList = Object.keys(data).map(key => ({ ...data[key], id: key }));
+            setProperties(propertyList);
+        }
     });
   }, []);
 
@@ -62,8 +70,8 @@ export function EventForm({ event, onFinished }: EventFormProps) {
       eventType: event?.eventType || 'reuniao',
       clientId: event?.clientId || '',
       propertyId: event?.propertyId || '',
-      start: event ? new Date(event.start).toISOString().slice(0, 16) : '',
-      end: event ? new Date(event.end).toISOString().slice(0, 16) : '',
+      start: event?.start ? new Date(event.start).toISOString().slice(0, 16) : '',
+      end: event?.end ? new Date(event.end).toISOString().slice(0, 16) : '',
       location: event?.location || '',
       description: event?.description || '',
       calendarId: event?.calendarId || 'andre',
@@ -82,7 +90,7 @@ export function EventForm({ event, onFinished }: EventFormProps) {
 
     try {
         if (isEditing) {
-            const eventRef = ref(db, `events/${event.id}`);
+            const eventRef = ref(db, `events/${event!.id}`);
             await update(eventRef, eventData);
             toast({ title: "Evento Atualizado!", description: "As informações do evento foram salvas." });
         } else {
@@ -157,22 +165,6 @@ export function EventForm({ event, onFinished }: EventFormProps) {
                     <FormControl><SelectTrigger><SelectValue placeholder="Selecione um imóvel (opcional)" /></SelectTrigger></FormControl>
                     <SelectContent>
                         {properties.map(p => <SelectItem key={p.id} value={p.id}>{`${p.referenceCode} - ${p.propertyType} em ${p.neighborhood}`}</SelectItem>)}
-                    </SelectContent>
-                </Select>
-                <FormMessage />
-            </FormItem>
-          )}/>
-
-            <FormField control={form.control} name="calendarId" render={({ field }) => (
-            <FormItem>
-                <FormLabel>Agenda</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl><SelectTrigger><SelectValue placeholder="Selecione a agenda" /></SelectTrigger></FormControl>
-                    <SelectContent>
-                        <SelectItem value="andre">André Luiz da Rosa</SelectItem>
-                        <SelectItem value="aniversarios">Aniversários</SelectItem>
-                        <SelectItem value="atende_facil">Atende Fácil - André</SelectItem>
-                        <SelectItem value="tarefas">Tarefas</SelectItem>
                     </SelectContent>
                 </Select>
                 <FormMessage />

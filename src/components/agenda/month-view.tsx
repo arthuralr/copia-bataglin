@@ -1,6 +1,6 @@
 'use client';
 
-import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isToday, getDay } from 'date-fns';
+import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isToday, getDay, isSameDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Event } from '@/types';
 import { cn } from '@/lib/utils';
@@ -40,7 +40,7 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
   }
 
   const getEventsForDay = (day: Date) => {
-    return events.filter(e => getDay(new Date(e.start)) === getDay(day) && isSameMonth(new Date(e.start), day))
+    return events.filter(e => isSameDay(new Date(e.start), day))
                  .sort((a,b) => new Date(a.start).getTime() - new Date(b.start).getTime());
   };
 
@@ -82,7 +82,7 @@ export function MonthView({ currentDate, events }: MonthViewProps) {
         })}
         </div>
          <DialogContent>
-            {selectedDate && <EventForm onFinished={() => setIsModalOpen(false)} event={{ start: selectedDate.toISOString() } as any} />}
+            {selectedDate && <EventForm onFinished={() => setIsModalOpen(false)} event={{ start: selectedDate.toISOString() }} />}
         </DialogContent>
     </Dialog>
   );
