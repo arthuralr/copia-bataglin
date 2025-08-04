@@ -11,7 +11,7 @@ import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/di
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { getDatabase, ref, push, update, serverTimestamp, get, query, orderByChild, equalTo } from 'firebase/database';
+import { getDatabase, ref, push, update, serverTimestamp } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import type { Transaction, Category, Property } from '@/types';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -39,21 +39,20 @@ interface TransactionFormProps {
   properties: Property[];
 }
 
-export function TransactionForm({ transaction, onFinished }: TransactionFormProps) {
+export function TransactionForm({ transaction, onFinished, categories, properties }: TransactionFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const { toast } = useToast();
   const isEditing = !!transaction?.id;
-  const [localCategories, setLocalCategories] = useState<Category[]>([]);
-  const [localProperties, setLocalProperties] = useState<Property[]>([]);
+  const [localCategories, setLocalCategories] = useState<Category[]>(categories);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
         type: 'expense',
         description: '',
-        amount: '' as any, // Start with empty string to avoid uncontrolled to controlled error
+        amount: '' as any,
         date: new Date(),
         categoryId: '',
         propertyId: '',
@@ -61,65 +60,12 @@ export function TransactionForm({ transaction, onFinished }: TransactionFormProp
   });
 
   useEffect(() => {
-    const db = getDatabase(app);
-    const categoriesRef = ref(db, 'financialCategories');
-    const propertiesRef = ref(db, 'properties');
+    setLocalCategories(categories);
+  }, [categories]);
 
-    const ensureDefaultCategories = async (existingCategories: Category[]) => {
-        const defaults = [
-            { name: 'Venda de Imóvel', type: 'income' },
-            { name: 'Custo Operacional', type: 'expense' }
-        ];
-
-        for (const def of defaults) {
-            const exists = existingCategories.some(c => c.name === def.name && c.type === def.type);
-            if (!exists) {
-                try {
-                    const newCatRef = push(categoriesRef, def);
-                    existingCategories.push({ ...def, id: newCatRef.key! });
-                } catch (error) {
-                    console.error(`Failed to add default category ${def.name}:`, error);
-                }
-            }
-        }
-        return existingCategories;
-    };
-
-    const fetchData = async () => {
-        try {
-            const [categoriesSnapshot, propertiesSnapshot] = await Promise.all([
-                get(categoriesRef),
-                get(propertiesRef)
-            ]);
-
-            let categoriesList: Category[] = [];
-            if (categoriesSnapshot.exists()) {
-                const data = categoriesSnapshot.val();
-                categoriesList = Object.keys(data).map(key => ({ ...data[key], id: key }));
-            }
-            
-            categoriesList = await ensureDefaultCategories(categoriesList);
-            setLocalCategories(categoriesList);
-
-            if (propertiesSnapshot.exists()) {
-                const data = propertiesSnapshot.val();
-                const list = Object.keys(data).map(key => ({ ...data[key], id: key }));
-                setLocalProperties(list);
-            }
-
-        } catch (error) {
-            console.error("Error fetching initial data for transaction form:", error);
-            toast({ title: "Erro ao carregar dados", description: "Não foi possível buscar as categorias e imóveis.", variant: "destructive" });
-        }
-    };
-
-    fetchData();
-  }, [toast]);
-  
   const transactionType = form.watch('type');
   
   useEffect(() => {
-    // Reset category when type changes
     form.setValue('categoryId', '');
   }, [transactionType, form]);
 
@@ -127,11 +73,9 @@ export function TransactionForm({ transaction, onFinished }: TransactionFormProp
   useEffect(() => {
     if (transaction) {
       form.reset({
-        type: transaction.type || 'expense',
-        description: transaction.description || '',
+        ...transaction,
         amount: transaction.amount ?? ('' as any),
         date: transaction.date ? new Date(transaction.date) : new Date(),
-        categoryId: transaction.categoryId || '',
         propertyId: transaction.propertyId || '',
       });
     }
@@ -300,7 +244,7 @@ export function TransactionForm({ transaction, onFinished }: TransactionFormProp
                             <Select onValueChange={field.onChange} value={field.value ?? ''}>
                                 <FormControl><SelectTrigger><SelectValue placeholder="Selecione um imóvel vendido..." /></SelectTrigger></FormControl>
                                 <SelectContent>
-                                    {localProperties.map(p => <SelectItem key={p.id} value={p.id}>{`${p.referenceCode} - ${p.propertyType}`}</SelectItem>)}
+                                    {properties.map(p => <SelectItem key={p.id} value={p.id}>{`${p.referenceCode} - ${p.propertyType}`}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                              <FormMessage />

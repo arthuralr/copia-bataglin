@@ -2,8 +2,8 @@
 import { useState, useEffect } from 'react';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
 import { KanbanColumn } from './kanban-column';
-import type { Client, Transaction } from '@/types';
-import { getDatabase, ref, update, push, serverTimestamp } from 'firebase/database';
+import type { Client, Transaction, Category, Property } from '@/types';
+import { getDatabase, ref, update, onValue } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -30,11 +30,33 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
   const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [transactionForClient, setTransactionForClient] = useState<Partial<Transaction> | undefined>(undefined);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const { toast } = useToast();
 
   useEffect(() => {
     setClients(initialClients);
   }, [initialClients]);
+  
+  useEffect(() => {
+    const db = getDatabase(app);
+    const propertiesRef = ref(db, 'properties');
+    const categoriesRef = ref(db, 'financialCategories');
+
+    const unsubProperties = onValue(propertiesRef, (snapshot) => {
+        const data = snapshot.val();
+        setProperties(data ? Object.keys(data).map(key => ({...data[key], id: key})) : []);
+    });
+    const unsubCategories = onValue(categoriesRef, (snapshot) => {
+        const data = snapshot.val();
+        setCategories(data ? Object.keys(data).map(key => ({...data[key], id: key})) : []);
+    });
+
+    return () => {
+        unsubProperties();
+        unsubCategories();
+    }
+  }, []);
 
   const onDragEnd = (result: DropResult) => {
     const { destination, source, draggableId } = result;
@@ -71,10 +93,12 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
         }
         
         if (destination.droppableId === 'vendido') {
+            setSelectedClient(movedClient);
             setTransactionForClient({
                 type: 'income',
                 description: `Comissão da venda para o cliente ${movedClient.name}`,
                 propertyId: movedClient.interestPropertyId || undefined,
+                date: new Date(),
             });
             setIsTransactionModalOpen(true);
         }
@@ -108,6 +132,7 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
   const handleCloseTransactionModal = () => {
     setIsTransactionModalOpen(false);
     setTransactionForClient(undefined);
+    setSelectedClient(null);
   }
 
   return (
@@ -149,8 +174,8 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
                     <TransactionForm 
                         transaction={transactionForClient} 
                         onFinished={handleCloseTransactionModal} 
-                        categories={[]} // Will be fetched inside the form
-                        properties={[]} // Will be fetched inside the form
+                        categories={categories}
+                        properties={properties}
                     />
                  )}
             </DialogContent>

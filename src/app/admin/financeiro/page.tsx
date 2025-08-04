@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { getDatabase, ref, onValue } from 'firebase/database';
+import { getDatabase, ref, onValue, push } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import { PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -24,18 +24,47 @@ export default function FinancePage() {
     const transactionsRef = ref(db, 'transactions');
     const categoriesRef = ref(db, 'financialCategories');
     const propertiesRef = ref(db, 'properties');
+    
+    const ensureDefaultCategories = async (existingCategories: Category[]) => {
+        const defaults = [
+            { name: 'Venda de Imóvel', type: 'income' },
+            { name: 'Custo Operacional', type: 'expense' }
+        ];
+
+        let updated = false;
+        const currentCategories = [...existingCategories];
+
+        for (const def of defaults) {
+            const exists = currentCategories.some(c => c.name === def.name && c.type === def.type);
+            if (!exists) {
+                try {
+                    const newCatRef = push(categoriesRef, def);
+                    currentCategories.push({ ...def, id: newCatRef.key! });
+                    updated = true;
+                } catch (error) {
+                    console.error(`Failed to add default category ${def.name}:`, error);
+                }
+            }
+        }
+        
+        if (updated) {
+            setCategories(currentCategories);
+        }
+    };
+
 
     const unsubscribeTransactions = onValue(transactionsRef, (snapshot) => {
       const data = snapshot.val();
       const loadedTransactions = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
       setTransactions(loadedTransactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
-      setLoading(false);
+      if (loading) setLoading(false);
     });
 
     const unsubscribeCategories = onValue(categoriesRef, (snapshot) => {
       const data = snapshot.val();
       const loadedCategories = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
       setCategories(loadedCategories);
+      ensureDefaultCategories(loadedCategories);
     });
     
     const unsubscribeProperties = onValue(propertiesRef, (snapshot) => {
