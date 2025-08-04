@@ -77,14 +77,14 @@ export default function AgendaPage() {
   }
 
   return (
-    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
+    <div className="flex h-full w-full bg-background text-foreground overflow-hidden">
       <AgendaSidebar 
         currentDate={currentDate} 
         onDateSelect={setCurrentDate}
         selectedCalendars={selectedCalendars}
         onCalendarToggle={setSelectedCalendars}
       />
-      <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col overflow-hidden">
         <AgendaHeader
           currentDateTitle={dateTitle()}
           onPrev={handlePrev}
