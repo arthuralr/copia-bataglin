@@ -6,6 +6,8 @@ import type { Client } from '@/types';
 import { getDatabase, ref, update } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { ClientForm } from '@/components/client-form';
 
 interface KanbanBoardProps {
     clients: Client[];
@@ -23,6 +25,8 @@ const columnsConfig = [
 
 export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
   const [clients, setClients] = useState(initialClients);
+  const [isClientModalOpen, setIsClientModalOpen] = useState(false);
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -40,9 +44,9 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
       return;
     }
     
-    // Optimistic UI Update
     const movedClient = clients.find(c => c.id === draggableId);
     if (movedClient) {
+        // Optimistic UI Update
         const updatedClients = clients.map(c => 
             c.id === draggableId ? { ...c, pipelineStatus: destination.droppableId } : c
         );
@@ -56,6 +60,12 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
         // If moved from "novo-lead", convert to client
         if (source.droppableId === 'novo-lead' && destination.droppableId !== 'novo-lead') {
             updates.lead = false;
+        }
+
+        // If moved to "visita-agendada" and has no interests, open modal
+        if (destination.droppableId === 'visita-agendada' && !movedClient.interestType) {
+            setSelectedClient(movedClient);
+            setIsClientModalOpen(true);
         }
 
         // Update Firebase
@@ -80,19 +90,45 @@ export function KanbanBoard({ clients: initialClients }: KanbanBoardProps) {
             })
     }
   };
+  
+  const handleCloseModal = () => {
+    setIsClientModalOpen(false);
+    setSelectedClient(null);
+    // You might want to refetch clients here to get the updated interest info
+  }
 
   return (
-    <DragDropContext onDragEnd={onDragEnd}>
-      <div className="flex gap-4 overflow-x-auto pb-4">
-        {columnsConfig.map(column => (
-          <KanbanColumn
-            key={column.id}
-            columnId={column.id}
-            title={column.title}
-            clients={clients.filter(c => (c.pipelineStatus || 'novo-lead') === column.id)}
-          />
-        ))}
-      </div>
-    </DragDropContext>
+    <>
+        <DragDropContext onDragEnd={onDragEnd}>
+        <div className="flex gap-4 overflow-x-auto pb-4">
+            {columnsConfig.map(column => (
+            <KanbanColumn
+                key={column.id}
+                columnId={column.id}
+                title={column.title}
+                clients={clients.filter(c => (c.pipelineStatus || 'novo-lead') === column.id)}
+            />
+            ))}
+        </div>
+        </DragDropContext>
+        
+        <Dialog open={isClientModalOpen} onOpenChange={setIsClientModalOpen}>
+            <DialogContent className="max-w-2xl">
+                 {selectedClient && (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>Adicionar Preferências do Cliente</DialogTitle>
+                            <DialogDescription>
+                                O cliente foi movido para "Visita Agendada". Adicione as preferências de imóvel para continuar.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="py-4">
+                           <ClientForm />
+                        </div>
+                    </>
+                 )}
+            </DialogContent>
+        </Dialog>
+    </>
   );
 }
