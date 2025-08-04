@@ -87,9 +87,18 @@ export function ClientForm() {
     const db = getDatabase(app);
 
     try {
-        const clientData = {
-          ...data,
-          interestBedrooms: data.interestType === 'terreno' ? null : data.interestBedrooms,
+        const clientData: { [key: string]: any } = { ...data };
+
+        // Convert undefined or empty strings to null for Firebase
+        Object.keys(clientData).forEach(key => {
+            if (clientData[key] === undefined || clientData[key] === '') {
+                clientData[key] = null;
+            }
+        });
+        
+        // Specific logic for interest type
+        if (clientData.interestType === 'terreno') {
+            clientData.interestBedrooms = null;
         }
 
         if (isEditing) {
@@ -144,7 +153,7 @@ export function ClientForm() {
                     <FormField control={form.control} name="interestType" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Tipo de Imóvel</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value ?? ''}>
                             <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Selecione" />
