@@ -46,6 +46,7 @@ export function ContactForm() {
       createdAt: serverTimestamp(),
       lead: true, // Mark this entry as a lead
       viewed: false, // Mark as unread
+      pipelineStatus: 'novo-lead',
     };
 
     try {

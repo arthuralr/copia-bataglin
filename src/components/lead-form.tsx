@@ -53,6 +53,7 @@ export function LeadForm({ propertyId, propertyReference }: LeadFormProps) {
       interestPropertyReference: propertyReference,
       lead: true, // Mark this entry as a lead
       viewed: false, // Mark as unread
+      pipelineStatus: 'novo-lead',
     };
 
     try {

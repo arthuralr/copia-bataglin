@@ -106,7 +106,7 @@ export function ClientForm() {
             toast({ title: "Cliente Atualizado!", description: "As informações do cliente foram salvas." });
         } else {
             const clientsRef = ref(db, 'clients');
-            const newClient = { ...clientData, createdAt: serverTimestamp(), lead: false };
+            const newClient = { ...clientData, createdAt: serverTimestamp(), lead: false, pipelineStatus: 'novo-lead' };
             await push(clientsRef, newClient);
             toast({ title: "Cliente Adicionado!", description: "O novo cliente foi cadastrado." });
         }

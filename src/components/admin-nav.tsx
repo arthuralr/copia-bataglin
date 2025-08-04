@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign, Lightbulb } from 'lucide-react';
+import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign, Lightbulb, Trello } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/auth-context';
 import { cn } from '@/lib/utils';
@@ -41,6 +41,7 @@ export function AdminNav() {
 
   const navItems = [
     { href: '/admin', label: 'Painel', icon: Home },
+    { href: '/admin/kanban', label: 'Kanban', icon: Trello },
     { href: '/admin/imoveis', label: 'Imóveis', icon: Package },
     { href: '/admin/leads', label: 'Leads', icon: Target, notificationCount: newLeadsCount },
     { href: '/admin/clientes', label: 'Clientes', icon: Users },
