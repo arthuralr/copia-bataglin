@@ -40,3 +40,12 @@ export type Property = {
   location: string;
   rooms: number;
 };
+
+export type Client = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  propertyId?: string;
+  createdAt: number;
+}
