@@ -24,6 +24,7 @@ export default function SellPage() {
                        <LeadForm 
                           formTitle="Quero Anunciar Meu Imóvel"
                           formDescription="Preencha o formulário e nossa equipe entrará em contato para uma avaliação."
+                          interestType="Anunciar Imóvel"
                        />
                     </div>
                 </div>

@@ -26,6 +26,7 @@ type FormValues = z.infer<typeof formSchema>;
 interface LeadFormProps {
     propertyId?: string;
     propertyReference?: string;
+    interestType?: string;
     formTitle?: string;
     formDescription?: string;
 }
@@ -33,6 +34,7 @@ interface LeadFormProps {
 export function LeadForm({ 
     propertyId, 
     propertyReference,
+    interestType,
     formTitle = 'Tenho Interesse!',
     formDescription = 'Deixe seus dados para receber mais informações sobre este imóvel.' 
 }: LeadFormProps) {
@@ -65,6 +67,7 @@ export function LeadForm({
 
     if (propertyId) newLead.interestPropertyId = propertyId;
     if (propertyReference) newLead.interestPropertyReference = propertyReference;
+    if (interestType) newLead.interestService = interestType; // Reusing interestService field
 
     try {
       await push(clientsRef, newLead);
