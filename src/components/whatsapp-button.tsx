@@ -1,38 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getDatabase, ref, onValue } from 'firebase/database';
-import { app } from '@/lib/firebase';
 import { Button } from './ui/button';
 import { FaWhatsapp } from 'react-icons/fa';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
-import { Skeleton } from './ui/skeleton';
 
 export function WhatsAppButton() {
-  const [whatsappLink, setWhatsappLink] = useState('https://wa.me/5551985632393');
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const db = getDatabase(app);
-    const contactsRef = ref(db, 'siteSettings/contacts/whatsapp');
-    const unsubscribe = onValue(contactsRef, (snapshot) => {
-      if (snapshot.exists()) {
-        setWhatsappLink(snapshot.val());
-      }
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
-
-  if (loading) {
-    return <Skeleton className="fixed bottom-6 right-6 h-14 w-14 rounded-full" />;
-  }
-
-  if (!whatsappLink) {
-    return null; // Don't render if no link is set
-  }
+  const whatsappLink = 'https://wa.me/5551985632393';
 
   return (
     <TooltipProvider delayDuration={100}>
