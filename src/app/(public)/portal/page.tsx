@@ -1,17 +1,18 @@
 'use client';
+import { HeroCarousel } from '@/components/hero-carousel';
 import { PublicGallery } from '@/components/public-gallery';
+import { SearchForm } from '@/components/search-form';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { SearchForm } from '@/components/search-form';
 
 export default function PortalHomePage() {
     return (
     <>
       <section 
-        className="relative w-full h-[550px] bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('https://placehold.co/1920x1080.png')" }}
+        className="relative w-full h-[550px]"
       >
+        <HeroCarousel />
         <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center z-10 p-4">
              <div className="flex flex-col items-center space-y-4 text-center">
                 <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline text-white">

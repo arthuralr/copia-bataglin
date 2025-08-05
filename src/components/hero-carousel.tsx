@@ -3,13 +3,10 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { getDatabase, ref, onValue } from 'firebase/database';
 import { app } from '@/lib/firebase';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from '@/components/ui/carousel';
 import { Skeleton } from './ui/skeleton';
 import Autoplay from "embla-carousel-autoplay"
@@ -57,7 +54,7 @@ export function HeroCarousel() {
     >
         <CarouselContent className="-ml-0 h-full">
         {imageUrls.map((url, index) => (
-            <CarouselItem key={index} className="pl-0">
+            <CarouselItem key={index} className="pl-0 relative">
                 <Image
                     src={url}
                     alt={`Imagem de fundo ${index + 1}`}
