@@ -1,5 +1,4 @@
 'use client';
-import { HeroCarousel } from '@/components/hero-carousel';
 import { PublicGallery } from '@/components/public-gallery';
 import { SearchForm } from '@/components/search-form';
 import { Button } from '@/components/ui/button';
@@ -10,9 +9,18 @@ export default function PortalHomePage() {
     return (
     <>
       <section 
-        className="relative w-full h-[550px]"
+        className="relative w-full h-[550px] overflow-hidden"
       >
-        <HeroCarousel />
+        <video 
+            autoPlay 
+            loop 
+            muted 
+            className="absolute top-0 left-0 w-full h-full object-cover z-0"
+        >
+            {/* Substitua este link pelo link do seu vídeo */}
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-beautiful-shot-of-a-big-house-39578-large.mp4" type="video/mp4" />
+            Seu navegador não suporta a tag de vídeo.
+        </video>
         <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center z-10 p-4">
              <div className="flex flex-col items-center space-y-4 text-center">
                 <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline text-white">
