@@ -2,7 +2,7 @@
 import { PublicGallery } from '@/components/public-gallery';
 import { SearchForm } from '@/components/search-form';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, FileCheck, Handshake, Home, FilePenLine, FileText, Scale } from 'lucide-react';
+import { ArrowRight, FileCheck, Handshake, Home, FilePenLine, FileText, Scale, Gavel, FileSearch, LandPlot, Building, Briefcase, Award } from 'lucide-react';
 import Link from 'next/link';
 
 export default function PortalHomePage() {
@@ -10,33 +10,63 @@ export default function PortalHomePage() {
     const services = [
     {
       icon: FileCheck,
-      title: 'Regularização De Imóveis',
-      description: 'Legalizamos imóveis com documentação irregular, garantindo segurança jurídica e possibilidade de negociação futura.',
+      title: 'Regularização de Imóveis',
+      description: 'Legalizamos imóveis com obras concluídas, garantindo a conformidade do seu patrimônio perante os órgãos competentes.',
+    },
+     {
+      icon: FilePenLine,
+      title: 'Retificação de Matrículas',
+      description: 'Corrigimos informações incorretas no registro oficial, garantindo a precisão e a validade da documentação do seu imóvel.',
+    },
+    {
+      icon: Building,
+      title: 'Averbação de Construção',
+      description: 'Realizamos a averbação de construções, atualizando a matrícula do imóvel para refletir a nova realidade edificada.',
     },
     {
       icon: Handshake,
-      title: 'Contrato De Compra E Venda',
-      description: 'Preparamos contratos claros e personalizados, assegurando os direitos e deveres de ambas as partes na negociação.',
-    },
-    {
-      icon: Home,
-      title: 'Condomínio E Loteamentos',
-      description: 'Cuidamos da criação e regularização completa de empreendimentos, desde o projeto até o registro das unidades.',
-    },
-    {
-      icon: FilePenLine,
-      title: 'Retificação De Matrículas',
-      description: 'Corrigimos dados incorretos ou incompletos no registro de imóveis, adequando a matrícula à realidade do imóvel.',
+      title: 'Contrato de Compra e Venda',
+      description: 'Elaboramos contratos seguros e personalizados, assegurando os direitos e deveres de todas as partes na negociação.',
     },
     {
       icon: FileText,
-      title: 'Usucapião',
-      description: 'Viabilizamos o reconhecimento legal da posse contínua, garantindo a titularidade formal do imóvel ao ocupante.',
+      title: 'Usucapião Extrajudicial',
+      description: 'Viabilizamos o reconhecimento legal da posse, garantindo a titularidade formal do imóvel diretamente no cartório.',
     },
     {
+      icon: Briefcase,
+      title: 'Inventário Extrajudicial',
+      description: 'Conduzimos inventários de forma ágil e eficiente em cartório, facilitando a partilha de bens imóveis entre herdeiros.',
+    },
+    {
+        icon: FileSearch,
+        title: 'Pesquisa de Viabilidade',
+        description: 'Realizamos uma análise completa da documentação e situação legal do imóvel, garantindo uma compra segura e sem surpresas.'
+    },
+    {
+        icon: Award,
+        title: 'Avaliação Imobiliária',
+        description: 'Fornecemos laudos de avaliação precisos e técnicos para determinar o valor de mercado justo do seu imóvel.'
+    },
+    {
+        icon: Gavel,
+        title: 'Assessoria em Leilões',
+        description: 'Oferecemos suporte completo para a aquisição de imóveis em leilões, desde a análise do edital até a arrematação.'
+    },
+    {
+        icon: LandPlot,
+        title: 'Compra e Venda',
+        description: 'Intermediamos negociações de compra e venda com segurança e transparência, do início ao fim do processo.'
+    },
+     {
       icon: Scale,
-      title: 'Adjudicação Compulsória',
-      description: 'Realizamos a transferência judicial da propriedade quando o vendedor se recusa a formalizar a escritura após o pagamento.',
+      title: 'Escrituração e Registro',
+      description: 'Cuidamos de todo o processo de escrituração e registro da sua propriedade, garantindo a transferência legal e segura.'
+    },
+    {
+      icon: Home,
+      title: 'Atualização de Matrículas',
+      description: 'Mantemos a documentação do seu imóvel sempre em dia, providenciando as certidões e atualizações necessárias.',
     },
   ];
 
@@ -95,10 +125,10 @@ export default function PortalHomePage() {
         <div className="container">
           <div className="flex flex-col items-center space-y-4 text-center mb-12">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">
-              Nossos Serviços De Registro E Regularização Imobiliária
+              Nossos Serviços De Assessoria e Regularização Imobiliária
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {services.map((service, index) => (
               <div key={index} className="flex flex-col items-start text-left p-6 bg-background rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
                 <div className="bg-primary/10 p-3 rounded-full mb-4">
