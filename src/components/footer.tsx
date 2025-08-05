@@ -1,10 +1,40 @@
+'use client';
 import Link from "next/link";
 import { Facebook, Instagram, Linkedin, Phone, MapPin, Home } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import { getDatabase, ref, onValue } from "firebase/database";
+import { app } from "@/lib/firebase";
+import { Skeleton } from "./ui/skeleton";
+
+
+interface SiteContacts {
+    instagram?: string;
+    whatsapp?: string;
+    facebook?: string;
+    linkedin?: string;
+}
 
 export function Footer() {
     const currentYear = new Date().getFullYear();
     const gmapsUrl = "https://www.google.com/maps/search/?api=1&query=Av.+Gen.+Flores+da+Cunha,+4290+-+Vila+Bom+Principio,+Cachoeirinha+-+RS,+94950-001";
+    
+    const [contacts, setContacts] = useState<SiteContacts | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const db = getDatabase(app);
+        const contactsRef = ref(db, 'siteSettings/contacts');
+        const unsubscribe = onValue(contactsRef, (snapshot) => {
+            if (snapshot.exists()) {
+                setContacts(snapshot.val());
+            }
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, []);
+
 
     return (
         <footer className="bg-background-dark text-white">
@@ -22,10 +52,21 @@ export function Footer() {
                             Conectando pessoas e lares desde 2005.
                         </p>
                         <div className="flex space-x-4">
-                            <Link href="https://www.facebook.com/paulobataglinconsultoriamobiliaria" target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Facebook /></Link>
-                            <Link href="https://www.instagram.com/paulo.bataglin_assessoria/" target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Instagram /></Link>
-                             <Link href="https://www.linkedin.com/in/paulo-bataglin-8a1928152/?originalSubdomain=br" target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Linkedin /></Link>
-                            <Link href="https://wa.me/5551985632393" target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><FaWhatsapp /></Link>
+                            {loading ? (
+                                <div className="flex gap-4">
+                                    <Skeleton className="h-6 w-6 rounded-full bg-gray-700" />
+                                    <Skeleton className="h-6 w-6 rounded-full bg-gray-700" />
+                                    <Skeleton className="h-6 w-6 rounded-full bg-gray-700" />
+                                    <Skeleton className="h-6 w-6 rounded-full bg-gray-700" />
+                                </div>
+                            ) : (
+                                <>
+                                    {contacts?.facebook && <Link href={contacts.facebook} target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Facebook /></Link>}
+                                    {contacts?.instagram && <Link href={contacts.instagram} target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Instagram /></Link>}
+                                    {contacts?.linkedin && <Link href={contacts.linkedin} target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Linkedin /></Link>}
+                                    {contacts?.whatsapp && <Link href={contacts.whatsapp} target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><FaWhatsapp /></Link>}
+                                </>
+                            )}
                         </div>
                         <p className="font-semibold text-white pt-2">CRECI 27277 J</p>
                     </div>

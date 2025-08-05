@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { getDatabase, ref, onValue } from "firebase/database";
 import { app } from "@/lib/firebase";
-import { Instagram, Facebook } from "lucide-react";
+import { Instagram, Facebook, Linkedin } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { Button } from "./ui/button";
 import Link from "next/link";
@@ -13,6 +13,7 @@ interface SiteContacts {
     instagram?: string;
     whatsapp?: string;
     facebook?: string;
+    linkedin?: string;
 }
 
 export function SocialLinks() {
@@ -71,6 +72,14 @@ export function SocialLinks() {
                     <Link href={contacts.facebook} target="_blank" rel="noopener noreferrer">
                         <Facebook className="h-5 w-5" />
                          <span className="sr-only">Facebook</span>
+                    </Link>
+                </Button>
+            )}
+             {contacts.linkedin && (
+                 <Button asChild variant="ghost" size="icon">
+                    <Link href={contacts.linkedin} target="_blank" rel="noopener noreferrer">
+                        <Linkedin className="h-5 w-5" />
+                         <span className="sr-only">LinkedIn</span>
                     </Link>
                 </Button>
             )}

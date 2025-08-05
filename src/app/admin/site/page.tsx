@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Save, Upload, Trash2, Instagram, MessageCircle, Facebook, Eye } from 'lucide-react';
+import { Loader2, Save, Upload, Trash2, Instagram, MessageCircle, Facebook, Eye, Linkedin } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -25,6 +25,7 @@ interface SiteContacts {
     instagram: string;
     whatsapp: string;
     facebook: string;
+    linkedin: string;
 }
 
 
@@ -38,7 +39,7 @@ export default function ManageSitePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Contacts States
-  const [contacts, setContacts] = useState<SiteContacts>({ instagram: '', whatsapp: '', facebook: '' });
+  const [contacts, setContacts] = useState<SiteContacts>({ instagram: '', whatsapp: '', facebook: '', linkedin: '' });
   const [savingContacts, setSavingContacts] = useState(false);
 
   const { toast } = useToast();
@@ -373,6 +374,10 @@ export default function ManageSitePage() {
                      <div className="space-y-2">
                         <Label htmlFor="facebook" className='flex items-center gap-2'><Facebook className='h-4 w-4'/>Facebook</Label>
                         <Input id="facebook" name="facebook" placeholder="https://facebook.com/sua_pagina" value={contacts.facebook} onChange={handleContactChange} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="linkedin" className='flex items-center gap-2'><Linkedin className='h-4 w-4'/>LinkedIn</Label>
+                        <Input id="linkedin" name="linkedin" placeholder="https://linkedin.com/in/seu_usuario" value={contacts.linkedin} onChange={handleContactChange} />
                     </div>
                 </CardContent>
             </Card>
