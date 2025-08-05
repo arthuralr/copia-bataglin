@@ -99,7 +99,7 @@ export function ServiceLeadForm({
   return (
     <>
         <DialogHeader>
-            <DialogTitle className='text-xl font-headline'>Fale conosco agora!</DialogTitle>
+            <DialogTitle className='text-xl font-display'>Fale conosco agora!</DialogTitle>
             <DialogDescription>Preencha seus dados para receber um contato de nossos especialistas.</DialogDescription>
         </DialogHeader>
         <div className="py-4">

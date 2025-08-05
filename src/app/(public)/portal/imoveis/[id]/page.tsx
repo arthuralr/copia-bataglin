@@ -68,7 +68,7 @@ export default function PropertyDetailsPage() {
         <CardHeader className="p-6">
             <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
             <div>
-                <CardTitle className="text-4xl font-headline tracking-tight">{property.propertyType}</CardTitle>
+                <CardTitle className="text-4xl font-display tracking-tight">{property.propertyType}</CardTitle>
                 <CardDescription className="text-xl text-muted-foreground pt-2 flex items-center gap-2">
                     <MapPin className="h-5 w-5"/> {property.address}, {property.neighborhood}, {property.city} - {property.state}
                 </CardDescription>
@@ -142,14 +142,14 @@ export default function PropertyDetailsPage() {
 
             {property.description && (
                 <div className="pt-6">
-                    <h3 className="text-2xl font-semibold font-headline mb-4">Descrição</h3>
+                    <h3 className="text-2xl font-semibold font-display mb-4">Descrição</h3>
                     <p className="text-lg text-muted-foreground whitespace-pre-wrap">{property.description}</p>
                 </div>
             )}
             
             <div className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className='md:col-span-2'>
-                <h3 className="text-2xl font-semibold font-headline mb-4">Detalhes do Imóvel</h3>
+                <h3 className="text-2xl font-semibold font-display mb-4">Detalhes do Imóvel</h3>
                 <div className="space-y-3">
                     {property.usefulArea && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><Ruler className="h-5 w-5 text-primary"/>Área Útil</span> <span className="font-semibold">{property.usefulArea} m²</span></div>}
                     {property.totalArea && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><Ruler className="h-5 w-5 text-primary"/>Área Total</span> <span className="font-semibold">{property.totalArea} m²</span></div>}

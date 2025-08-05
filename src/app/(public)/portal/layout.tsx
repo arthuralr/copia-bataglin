@@ -18,7 +18,7 @@ export default function PublicPortalLayout({
         <div className="container flex h-16 items-center justify-between">
           <Link href="/portal" className="flex gap-2 items-center">
             <Home className="h-8 w-8 text-primary" />
-            <h1 className="font-headline text-2xl font-bold tracking-tight text-primary">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-primary">
               bataglin imoveis
             </h1>
           </Link>

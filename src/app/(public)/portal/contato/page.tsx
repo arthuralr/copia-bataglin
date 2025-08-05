@@ -9,7 +9,7 @@ export default function ContactPage() {
                 <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
                     <div className="space-y-6">
                         <div className="space-y-2">
-                             <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl font-headline">
+                             <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl font-display">
                                 Entre em Contato
                             </h1>
                             <p className="max-w-[600px] text-muted-foreground md:text-xl/relaxed">

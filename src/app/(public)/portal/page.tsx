@@ -103,7 +103,7 @@ export default function PortalHomePage() {
         </video>
         <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center z-10 p-4">
              <div className="flex flex-col items-center space-y-4 text-center">
-                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline text-white">
+                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-display text-white">
                   Encontre o Imóvel dos Seus Sonhos
                 </h1>
                 <p className="mx-auto max-w-[700px] text-gray-200 md:text-xl">
@@ -119,7 +119,7 @@ export default function PortalHomePage() {
       <section className="py-12 md:py-20">
          <div className="container">
             <div className="flex flex-col items-center space-y-4 text-center mb-12">
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-display">
                     Imóveis em Destaque
                 </h2>
                 <p className="max-w-[700px] text-muted-foreground md:text-xl">
@@ -141,7 +141,7 @@ export default function PortalHomePage() {
         <section className="w-full py-12 md:py-24 bg-card text-card-foreground">
             <div className="container">
             <div className="flex flex-col items-center space-y-4 text-center mb-12">
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-display">
                 Nossos Serviços De Assessoria e Regularização Imobiliária
                 </h2>
             </div>
@@ -155,7 +155,7 @@ export default function PortalHomePage() {
                             <div className="bg-primary/10 p-3 rounded-full mb-4">
                             <service.icon className="h-8 w-8 text-primary" />
                             </div>
-                            <h3 className="text-xl font-bold font-headline mb-2">{service.title}</h3>
+                            <h3 className="text-xl font-bold font-display mb-2">{service.title}</h3>
                             <p className="text-muted-foreground">{service.description}</p>
                         </div>
                     </DialogTrigger>
@@ -176,7 +176,7 @@ export default function PortalHomePage() {
         <div className="container">
             <div className="grid gap-10 sm:grid-cols-2 items-center">
                 <div className="space-y-4">
-                    <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">Quer Vender ou Alugar seu Imóvel?</h2>
+                    <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-display">Quer Vender ou Alugar seu Imóvel?</h2>
                     <p className="text-muted-foreground text-lg">
                         Deixe seu imóvel nas mãos de quem entende do assunto. Oferecemos avaliação gratuita e a melhor visibilidade do mercado para o seu patrimônio.
                     </p>
@@ -185,7 +185,7 @@ export default function PortalHomePage() {
                     </Button>
                 </div>
                  <div className="space-y-4">
-                    <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">Fale com um Especialista</h2>
+                    <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-display">Fale com um Especialista</h2>
                     <p className="text-muted-foreground text-lg">
                        Nossa equipe de corretores está pronta para te ajudar a encontrar as melhores oportunidades, oferecendo um atendimento personalizado e transparente.
                     </p>

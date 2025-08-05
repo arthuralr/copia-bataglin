@@ -184,7 +184,7 @@ export function PropertyUploader() {
   return (
     <Card className="w-full max-w-4xl mx-auto">
       <CardHeader>
-        <CardTitle className="text-center font-headline text-3xl">Adicionar Novo Imóvel</CardTitle>
+        <CardTitle className="text-center font-display text-3xl">Adicionar Novo Imóvel</CardTitle>
         <CardDescription className="text-center">Preencha todos os campos para cadastrar uma nova propriedade.</CardDescription>
       </CardHeader>
       <CardContent>
