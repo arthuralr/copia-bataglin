@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useParams, useRouter } from 'next/navigation';
-import { Upload, Loader2, Building, Home, DollarSign, User, MapPin, X } from 'lucide-react';
+import { Upload, Loader2, Building, Home, DollarSign, User, MapPin, X, File as FileIcon, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,9 +13,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { getDatabase, ref, update, get } from "firebase/database";
+import { getDatabase, ref, update, get, remove as fbRemove, push as fbPush } from "firebase/database";
 import { app } from '@/lib/firebase';
-import type { Property } from '@/types';
+import type { Property, PropertyDocument } from '@/types';
 import { Skeleton } from './ui/skeleton';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -63,6 +63,8 @@ export function PropertyEditor() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const [existingImages, setExistingImages] = useState<string[]>([]);
+  const [documents, setDocuments] = useState<PropertyDocument[]>([]);
+  const [isUploadingDoc, setIsUploadingDoc] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const { id: propertyId } = useParams() as { id: string };
@@ -96,6 +98,11 @@ export function PropertyEditor() {
           files: undefined,
         });
         setExistingImages(data.imageUrls || []);
+        if (data.documents) {
+            setDocuments(Object.keys(data.documents).map(key => ({ id: key, ...data.documents[key] })));
+        } else {
+            setDocuments([]);
+        }
       } else {
          toast({ title: "Erro", description: "Imóvel não encontrado.", variant: "destructive" });
          router.push('/admin/imoveis');
@@ -115,30 +122,71 @@ export function PropertyEditor() {
     return response.json();
   }
 
-  const uploadToCloudinary = async (file: File, signature: string, timestamp: number): Promise<string> => {
+  const uploadToCloudinary = async (file: File, signature: string, timestamp: number, folder: string): Promise<{secure_url: string, public_id: string}> => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('signature', signature);
     formData.append('timestamp', timestamp.toString());
     formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
+    formData.append('folder', folder);
 
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, {
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/auto/upload`, {
       method: 'POST',
       body: formData,
     });
 
     if (!response.ok) {
        const errorData = await response.json();
-       throw new Error(`Failed to upload image: ${errorData.error.message}`);
+       throw new Error(`Failed to upload file: ${errorData.error.message}`);
     }
 
-    const data = await response.json();
-    return data.secure_url;
+    return response.json();
   };
   
   const handleRemoveImage = (urlToRemove: string) => {
     setExistingImages(prev => prev.filter(url => url !== urlToRemove));
   };
+  
+  const handleDocumentUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+    setIsUploadingDoc(true);
+
+    try {
+        for (const file of Array.from(files)) {
+            const { signature, timestamp } = await getSignature();
+            const { secure_url } = await uploadToCloudinary(file, signature, timestamp, `properties/${propertyId}/documents`);
+
+            const db = getDatabase(app);
+            const documentsRef = ref(db, `properties/${propertyId}/documents`);
+            const newDocRef = await fbPush(documentsRef, { name: file.name, url: secure_url, createdAt: Date.now() });
+
+            setDocuments(prev => [...prev, { id: newDocRef.key!, name: file.name, url: secure_url, createdAt: Date.now() }]);
+        }
+        toast({ title: "Documento(s) enviado(s) com sucesso!" });
+    } catch (error) {
+        console.error("Error uploading document:", error);
+        toast({ title: 'Erro de Upload', description: error instanceof Error ? error.message : 'Não foi possível enviar o documento.', variant: 'destructive' });
+    } finally {
+        setIsUploadingDoc(false);
+        event.target.value = ""; // Reset file input
+    }
+  }
+
+  const handleDocumentDelete = async (docId: string) => {
+     if (window.confirm('Tem certeza que deseja excluir este documento?')) {
+        const db = getDatabase(app);
+        const docRef = ref(db, `properties/${propertyId}/documents/${docId}`);
+        try {
+            await fbRemove(docRef);
+            setDocuments(prev => prev.filter(doc => doc.id !== docId));
+            toast({ title: 'Documento excluído.' });
+        } catch (error) {
+            console.error("Failed to delete document:", error);
+            toast({ title: 'Erro', description: 'Não foi possível excluir o documento.', variant: 'destructive' });
+        }
+     }
+  }
 
 
   const onSubmit = async (data: FormValues) => {
@@ -154,8 +202,8 @@ export function PropertyEditor() {
               continue;
             }
             const { signature, timestamp } = await getSignature();
-            const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
-            newImageUrls.push(cloudinaryUrl);
+            const { secure_url } = await uploadToCloudinary(file, signature, timestamp, `properties/${propertyId}/images`);
+            newImageUrls.push(secure_url);
         }
       }
 
@@ -380,6 +428,33 @@ export function PropertyEditor() {
             </div>
             
             <div className="space-y-4 p-4 border rounded-lg">
+                <h3 className="text-lg font-semibold font-display">Documentos do Imóvel</h3>
+                 <div className="space-y-2">
+                    <Input 
+                        type="file"
+                        multiple
+                        className="h-auto py-2"
+                        onChange={handleDocumentUpload}
+                        disabled={isUploadingDoc}
+                    />
+                    {isUploadingDoc && <div className="flex items-center text-sm text-muted-foreground"><Loader2 className="mr-2 h-4 w-4 animate-spin" />Enviando documentos...</div>}
+                </div>
+                <div className="space-y-2">
+                    {documents.map(doc => (
+                        <div key={doc.id} className="flex items-center justify-between p-2 rounded-md border bg-muted/50">
+                            <Link href={doc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline truncate">
+                                <FileIcon className="h-4 w-4"/>
+                                <span className="truncate">{doc.name}</span>
+                            </Link>
+                            <Button type="button" variant="ghost" size="icon" onClick={() => handleDocumentDelete(doc.id)} className="h-7 w-7">
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            <div className="space-y-4 p-4 border rounded-lg">
                 <h3 className="text-lg font-semibold font-display">Imagens Atuais</h3>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
                     {existingImages.map(url => (
@@ -398,7 +473,6 @@ export function PropertyEditor() {
                     ))}
                 </div>
             </div>
-
 
             <div className="space-y-2 p-4 border rounded-lg">
                 <FormField
@@ -425,7 +499,7 @@ export function PropertyEditor() {
                 />
             </div>
             
-            <Button type="submit" disabled={isLoading} size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg py-6 rounded-lg shadow-lg transition-transform transform hover:scale-105">
+            <Button type="submit" disabled={isLoading || isUploadingDoc} size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg py-6 rounded-lg shadow-lg transition-transform transform hover:scale-105">
               {isLoading ? (
                 <Loader2 className="mr-2 h-6 w-6 animate-spin" />
               ) : (

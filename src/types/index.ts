@@ -1,8 +1,16 @@
+export type PropertyDocument = {
+  id: string;
+  name: string;
+  url: string;
+  createdAt: number;
+}
+
 export type Property = {
   id: string;
   imageUrls: string[];
   description: string;
   createdAt: number;
+  documents?: { [id: string]: PropertyDocument };
   
   // New fields
   referenceCode: string;

@@ -8,18 +8,17 @@ cloudinary.config({
   secure: true,
 });
 
-export async function GET() {
-  const timestamp = Math.round(new Date().getTime() / 1000);
-  
+export async function POST(request: Request) {
+  const body = await request.json();
+  const { paramsToSign } = body;
+
   try {
     const signature = cloudinary.utils.api_sign_request(
-      {
-        timestamp: timestamp,
-      },
+      paramsToSign,
       process.env.CLOUDINARY_API_SECRET!
     );
 
-    return NextResponse.json({ signature, timestamp });
+    return NextResponse.json({ signature });
   } catch (error) {
     console.error('Error signing request:', error);
     return NextResponse.json({ error: 'Failed to sign request' }, { status: 500 });
