@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Facebook, Instagram, Phone, MapPin, Home } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Phone, MapPin, Home } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 
 export function Footer() {
@@ -22,9 +22,10 @@ export function Footer() {
                             Conectando pessoas e lares desde 2005.
                         </p>
                         <div className="flex space-x-4">
-                            <Link href="#" className="text-text-muted hover:text-primary"><Facebook /></Link>
-                            <Link href="#" className="text-text-muted hover:text-primary"><Instagram /></Link>
-                            <Link href="#" className="text-text-muted hover:text-primary"><FaWhatsapp /></Link>
+                            <Link href="https://www.facebook.com/paulobataglinconsultoriamobiliaria" target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Facebook /></Link>
+                            <Link href="https://www.instagram.com/paulo.bataglin_assessoria/" target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Instagram /></Link>
+                             <Link href="https://www.linkedin.com/in/paulo-bataglin-8a1928152/?originalSubdomain=br" target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Linkedin /></Link>
+                            <Link href="https://wa.me/5551985632393" target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><FaWhatsapp /></Link>
                         </div>
                         <p className="font-semibold text-white pt-2">CRECI 27277 J</p>
                     </div>
