@@ -34,7 +34,6 @@ export function HeroCarousel() {
         setImageUrls([
             'https://placehold.co/1600x900.png',
             'https://placehold.co/1600x900.png',
-            'https://placehold.co/1600x900.png',
         ]);
       }
       setLoading(false);

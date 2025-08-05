@@ -25,7 +25,7 @@ export default function PortalHomePage() {
 
     return (
     <>
-      <section className="relative w-full h-[550px] bg-muted/40">
+      <section className="relative w-full h-[550px]">
         <HeroCarousel />
         <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center z-10 p-4">
              <div className="flex flex-col items-center space-y-4 text-center">
