@@ -17,7 +17,12 @@ interface SiteContacts {
 }
 
 export function SocialLinks() {
-    const [contacts, setContacts] = useState<SiteContacts | null>(null);
+    const [contacts, setContacts] = useState<SiteContacts>({
+        instagram: 'https://www.instagram.com/paulo.bataglin_assessoria/', 
+        whatsapp: 'https://wa.me/5551985632393', 
+        facebook: 'https://www.facebook.com/paulobataglinconsultoriamobiliaria', 
+        linkedin: 'https://www.linkedin.com/in/paulo-bataglin-8a1928152/?originalSubdomain=br' 
+    });
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -25,7 +30,7 @@ export function SocialLinks() {
         const contactsRef = ref(db, 'siteSettings/contacts');
         const unsubscribe = onValue(contactsRef, (snapshot) => {
             if (snapshot.exists()) {
-                setContacts(snapshot.val());
+                setContacts(prev => ({...prev, ...snapshot.val()}));
             } else {
                 setContacts({});
             }

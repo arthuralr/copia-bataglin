@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/t
 import { Skeleton } from './ui/skeleton';
 
 export function WhatsAppButton() {
-  const [whatsappLink, setWhatsappLink] = useState('');
+  const [whatsappLink, setWhatsappLink] = useState('https://wa.me/5551985632393');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,8 +19,6 @@ export function WhatsAppButton() {
     const unsubscribe = onValue(contactsRef, (snapshot) => {
       if (snapshot.exists()) {
         setWhatsappLink(snapshot.val());
-      } else {
-        setWhatsappLink('');
       }
       setLoading(false);
     });

@@ -93,10 +93,10 @@ export default function ManageSitePage() {
       }
     }));
     
-    // Fetch contacts
+    // Fetch contacts and merge with defaults
     get(contactsRef).then((snapshot) => {
         if (snapshot.exists()) {
-            setContacts(snapshot.val());
+            setContacts(prev => ({ ...prev, ...snapshot.val() }));
         }
     });
 

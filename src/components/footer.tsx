@@ -19,7 +19,12 @@ export function Footer() {
     const currentYear = new Date().getFullYear();
     const gmapsUrl = "https://www.google.com/maps/search/?api=1&query=Av.+Gen.+Flores+da+Cunha,+4290+-+Vila+Bom+Principio,+Cachoeirinha+-+RS,+94950-001";
     
-    const [contacts, setContacts] = useState<SiteContacts | null>(null);
+    const [contacts, setContacts] = useState<SiteContacts>({
+        instagram: 'https://www.instagram.com/paulo.bataglin_assessoria/', 
+        whatsapp: 'https://wa.me/5551985632393', 
+        facebook: 'https://www.facebook.com/paulobataglinconsultoriamobiliaria', 
+        linkedin: 'https://www.linkedin.com/in/paulo-bataglin-8a1928152/?originalSubdomain=br' 
+    });
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -27,7 +32,7 @@ export function Footer() {
         const contactsRef = ref(db, 'siteSettings/contacts');
         const unsubscribe = onValue(contactsRef, (snapshot) => {
             if (snapshot.exists()) {
-                setContacts(snapshot.val());
+                setContacts(prev => ({ ...prev, ...snapshot.val() }));
             }
             setLoading(false);
         });
