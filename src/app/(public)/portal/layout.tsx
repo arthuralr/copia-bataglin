@@ -30,7 +30,7 @@ export default function PublicPortalLayout({
           </nav>
           <div className="flex items-center gap-2">
             <SocialLinks />
-            <Button asChild variant="default" className="hidden lg:inline-flex bg-primary hover:bg-primary/90">
+            <Button asChild variant="default" className="hidden lg:inline-flex bg-green-500 hover:bg-green-600 text-white transition-transform duration-300 hover:scale-105">
                 <Link href="https://wa.me/5551985632393" target="_blank">
                     <FaWhatsapp className="h-5 w-5 mr-2" />
                     Fale Conosco (51) 98563-2393
