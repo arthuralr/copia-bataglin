@@ -1,14 +1,14 @@
 'use client';
 import { PublicGallery } from '@/components/public-gallery';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ArrowRight, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { HeroCarousel } from '@/components/hero-carousel';
 
 export default function PortalHomePage() {
     const router = useRouter();
@@ -18,58 +18,58 @@ export default function PortalHomePage() {
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
         const params = new URLSearchParams();
-        params.set('q', searchQuery);
-        params.set('transaction', searchType);
+        if (searchQuery) params.set('q', searchQuery);
+        if (searchType) params.set('transaction', searchType);
         router.push(`/portal/imoveis?${params.toString()}`);
     }
 
     return (
     <>
-      <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-muted/40">
-        <div className="container px-4 md:px-6">
-          <div className="flex flex-col items-center space-y-4 text-center">
-            <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-              Encontre o Imóvel dos Seus Sonhos
-            </h1>
-            <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
-              A Bataglin Imóveis ajuda você a encontrar o lugar perfeito para chamar de lar.
-            </p>
-          </div>
-          <div className="mx-auto mt-8 max-w-2xl">
-            <Card>
-              <CardContent className="p-6">
-                <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
-                  <div className="flex-grow">
-                    <Label htmlFor="search" className="sr-only">Buscar</Label>
-                    <div className="relative">
-                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                       <Input 
-                            id="search"
-                            name="search"
-                            className="pl-10 h-12"
-                            placeholder="Busque por cidade, bairro ou referência..." 
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
+      <section className="relative w-full h-[550px] bg-muted/40">
+        <HeroCarousel />
+        <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center z-10 p-4">
+             <div className="flex flex-col items-center space-y-4 text-center">
+                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline text-white">
+                  Encontre o Imóvel dos Seus Sonhos
+                </h1>
+                <p className="mx-auto max-w-[700px] text-gray-200 md:text-xl">
+                  A Bataglin Imóveis ajuda você a encontrar o lugar perfeito para chamar de lar.
+                </p>
+            </div>
+            <div className="mx-auto mt-8 w-full max-w-4xl">
+                <Card className="bg-background/80 backdrop-blur-sm border-white/20">
+                <CardContent className="p-4 md:p-6">
+                    <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
+                    <div className="flex-grow">
+                        <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input 
+                                id="search"
+                                name="search"
+                                className="pl-10 h-12"
+                                placeholder="Busque por cidade, bairro ou referência..." 
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                        </div>
                     </div>
-                  </div>
-                   <Select value={searchType} onValueChange={setSearchType}>
-                        <SelectTrigger className="h-12 w-full sm:w-40">
-                            <SelectValue placeholder="Tipo" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="venda">Comprar</SelectItem>
-                            <SelectItem value="aluguel">Alugar</SelectItem>
-                        </SelectContent>
-                   </Select>
-                  <Button type="submit" size="lg" className="h-12">
-                    <Search className="mr-2 h-5 w-5" />
-                    Buscar
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </div>
+                    <Select value={searchType} onValueChange={setSearchType}>
+                            <SelectTrigger className="h-12 w-full sm:w-40">
+                                <SelectValue placeholder="Tipo" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="venda">Comprar</SelectItem>
+                                <SelectItem value="aluguel">Alugar</SelectItem>
+                            </SelectContent>
+                    </Select>
+                    <Button type="submit" size="lg" className="h-12">
+                        <Search className="mr-2 h-5 w-5" />
+                        Buscar
+                    </Button>
+                    </form>
+                </CardContent>
+                </Card>
+            </div>
         </div>
       </section>
 

@@ -2,8 +2,10 @@
 import { SocialLinks } from '@/components/social-links';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { WhatsAppButton } from '@/components/whatsapp-button';
+import { Button } from '@/components/ui/button';
 import { Home, Shield } from 'lucide-react';
 import Link from 'next/link';
+import { FaWhatsapp } from 'react-icons/fa';
 
 export default function PublicPortalLayout({
   children,
@@ -22,16 +24,14 @@ export default function PublicPortalLayout({
           </Link>
           <nav className="hidden md:flex items-center gap-4 text-sm font-medium text-muted-foreground">
              <Link href="/portal/imoveis" className="hover:text-primary">Imóveis</Link>
-             <Link href="/portal/vender" className="hover:text-primary">Anuncie seu Imóvel</Link>
              <Link href="/portal/sobre" className="hover:text-primary">Sobre Nós</Link>
              <Link href="/portal/contato" className="hover:text-primary">Contato</Link>
           </nav>
           <div className="flex items-center gap-2">
             <SocialLinks />
-            <Link href="/admin" className="hidden sm:flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary">
-              <Shield className="h-5 w-5" />
-              Painel do Corretor
-            </Link>
+            <Button asChild>
+                <Link href="/portal/vender">Anuncie seu Imóvel</Link>
+            </Button>
             <ThemeToggle />
           </div>
         </div>
@@ -44,6 +44,9 @@ export default function PublicPortalLayout({
             Construído com Next.js e Firebase.
           </p>
            <SocialLinks />
+           <Link href="/admin" className="text-sm text-muted-foreground hover:text-primary">
+              Área do Corretor
+           </Link>
         </div>
       </footer>
     </div>
