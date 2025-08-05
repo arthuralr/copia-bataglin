@@ -61,6 +61,7 @@ export function ServiceLeadForm({
 
     const newLead = {
       ...data,
+      source: 'Formulário de Serviços',
       createdAt: serverTimestamp(),
       lead: true,
       viewed: false, 

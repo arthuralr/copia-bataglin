@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Trash2, User, Mail, Phone, Home, CheckSquare } from 'lucide-react';
+import { Trash2, User, Mail, Phone, Home, CheckSquare, Filter } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -125,6 +125,7 @@ export default function AdminLeadsPage() {
                   <TableHead className="hidden md:table-cell">Email</TableHead>
                   <TableHead className="hidden md:table-cell">Telefone</TableHead>
                   <TableHead>Interesse</TableHead>
+                  <TableHead className="hidden lg:table-cell">Origem</TableHead>
                   <TableHead>
                     <span className="sr-only">Ações</span>
                   </TableHead>
@@ -141,6 +142,12 @@ export default function AdminLeadsPage() {
                          <div className="text-muted-foreground">
                             {getInterestText(lead)}
                          </div>
+                        </TableCell>
+                         <TableCell className="hidden lg:table-cell">
+                            <div className="flex items-center gap-2 text-muted-foreground">
+                                <Filter className='h-4 w-4'/>
+                                <span>{lead.source || 'Não especificada'}</span>
+                            </div>
                         </TableCell>
                       <TableCell>
                         <div className='flex gap-2'>
@@ -159,7 +166,7 @@ export default function AdminLeadsPage() {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center">
+                    <TableCell colSpan={6} className="h-24 text-center">
                       Nenhum lead capturado.
                     </TableCell>
                   </TableRow>

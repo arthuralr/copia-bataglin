@@ -29,6 +29,7 @@ interface LeadFormProps {
     interestType?: string;
     formTitle?: string;
     formDescription?: string;
+    source?: string;
 }
 
 export function LeadForm({ 
@@ -36,7 +37,8 @@ export function LeadForm({
     propertyReference,
     interestType,
     formTitle = 'Tenho Interesse!',
-    formDescription = 'Deixe seus dados para receber mais informações sobre este imóvel.' 
+    formDescription = 'Deixe seus dados para receber mais informações sobre este imóvel.',
+    source,
 }: LeadFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -67,7 +69,9 @@ export function LeadForm({
 
     if (propertyId) newLead.interestPropertyId = propertyId;
     if (propertyReference) newLead.interestPropertyReference = propertyReference;
-    if (interestType) newLead.interestService = interestType; // Reusing interestService field
+    if (interestType) newLead.interestService = interestType;
+    if (source) newLead.source = source;
+
 
     try {
       await push(clientsRef, newLead);
