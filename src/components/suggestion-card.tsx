@@ -1,23 +1,36 @@
 'use client';
 
 import Image from 'next/image';
-import { DollarSign, Home, MapPin, CheckCircle2 } from 'lucide-react';
-import type { Property } from '@/types';
+import { DollarSign, Home, MapPin, CheckCircle2, MessageSquare } from 'lucide-react';
+import type { Property, Client } from '@/types';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Badge } from './ui/badge';
+import { FaWhatsapp } from 'react-icons/fa';
 
 interface SuggestionCardProps {
   property: Property;
   matches: string[];
+  client: Client;
 }
 
-export function SuggestionCard({ property, matches }: SuggestionCardProps) {
+export function SuggestionCard({ property, matches, client }: SuggestionCardProps) {
   
   const mainImage = property.imageUrls && property.imageUrls.length > 0
     ? property.imageUrls[0]
     : 'https://placehold.co/400x400.png';
+
+  const propertyUrl = typeof window !== 'undefined' ? `${window.location.origin}/portal/imoveis/${property.id}` : '';
+
+  const whatsappMessage = encodeURIComponent(
+    `Olá ${client.name}, tudo bem? Encontrei um imóvel que pode te interessar. Dê uma olhada: ${propertyUrl}`
+  );
+  
+  // Remove non-digits from phone number
+  const cleanPhoneNumber = client.phone.replace(/\D/g, '');
+  const whatsappLink = `https://wa.me/${cleanPhoneNumber}?text=${whatsappMessage}`;
+
 
   return (
     <Card className="flex flex-col">
@@ -57,9 +70,15 @@ export function SuggestionCard({ property, matches }: SuggestionCardProps) {
                 </div>
             </div>
         </CardContent>
-        <CardFooter className="p-4 pt-0">
-             <Button asChild className="w-full">
+        <CardFooter className="p-4 pt-0 grid grid-cols-2 gap-2">
+             <Button asChild className="w-full" variant="outline">
                 <Link href={`/portal/imoveis/${property.id}`} target="_blank">Ver Detalhes</Link>
+             </Button>
+             <Button asChild className="w-full bg-green-500 hover:bg-green-600">
+                <Link href={whatsappLink} target="_blank">
+                    <FaWhatsapp className="mr-2 h-4 w-4"/>
+                    Compartilhar
+                </Link>
              </Button>
         </CardFooter>
     </Card>

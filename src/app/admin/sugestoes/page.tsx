@@ -147,13 +147,13 @@ export default function SuggestionsPage() {
                 </Card>
             )}
 
-            {selectedClientId && (
+            {selectedClientId && selectedClient && (
                 <div>
                     <h2 className="text-xl font-semibold mb-4 flex items-center gap-2"><Lightbulb className="h-5 w-5 text-yellow-500" /> Imóveis Sugeridos</h2>
                     {suggestedProperties.length > 0 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                            {suggestedProperties.map(prop => (
-                                <SuggestionCard key={prop.id} property={prop} matches={prop.matches} />
+                                <SuggestionCard key={prop.id} property={prop} matches={prop.matches} client={selectedClient}/>
                            ))}
                         </div>
                     ) : (
