@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useParams, useRouter } from 'next/navigation';
-import { Upload, Loader2, Building, Home, DollarSign, User, MapPin, Trash2, X } from 'lucide-react';
+import { Upload, Loader2, Building, Home, DollarSign, User, MapPin, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -54,7 +54,6 @@ const formSchema = z.object({
 
   // Imagens
   files: z.instanceof(FileList).optional(),
-  existingImageUrls: z.array(z.string()).optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -94,7 +93,6 @@ export function PropertyEditor() {
           latitude: data.latitude ?? undefined,
           longitude: data.longitude ?? undefined,
           files: undefined,
-          existingImageUrls: data.imageUrls || [],
         });
         setExistingImages(data.imageUrls || []);
       } else {
@@ -171,7 +169,10 @@ export function PropertyEditor() {
       const db = getDatabase(app);
       const propertyRef = ref(db, `properties/${propertyId}`);
       
-      const updatedProperty: Omit<Property, 'id' | 'createdAt'> = {
+      const { ...restData } = await get(propertyRef).then(snap => snap.val());
+      
+      const updatedPropertyData = {
+        ...restData,
         ...propertyData,
         imageUrls: finalImageUrls,
         name: `${propertyData.propertyType} em ${propertyData.neighborhood}`,
@@ -179,7 +180,7 @@ export function PropertyEditor() {
         rooms: propertyData.bedrooms,
       };
 
-      await update(propertyRef, updatedProperty);
+      await update(propertyRef, updatedPropertyData);
       
       toast({
           title: "Imóvel Atualizado!",
