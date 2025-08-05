@@ -22,7 +22,7 @@ export function SuggestionCard({ property, matches }: SuggestionCardProps) {
   return (
     <Card className="flex flex-col">
         <CardHeader className="p-0">
-             <Link href={`/imovel/${property.id}`} className="group block w-full overflow-hidden rounded-t-xl" target="_blank">
+             <Link href={`/portal/imoveis/${property.id}`} className="group block w-full overflow-hidden rounded-t-xl" target="_blank">
                 <Image
                     src={mainImage}
                     alt={property.propertyType || 'Imagem do imóvel'}
@@ -59,7 +59,7 @@ export function SuggestionCard({ property, matches }: SuggestionCardProps) {
         </CardContent>
         <CardFooter className="p-4 pt-0">
              <Button asChild className="w-full">
-                <Link href={`/imovel/${property.id}`} target="_blank">Ver Detalhes</Link>
+                <Link href={`/portal/imoveis/${property.id}`} target="_blank">Ver Detalhes</Link>
              </Button>
         </CardFooter>
     </Card>

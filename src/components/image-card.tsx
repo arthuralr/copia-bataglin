@@ -27,7 +27,7 @@ export function PropertyCard({ property, onDelete, showDelete = false }: Propert
     : 'https://placehold.co/400x400.png'; // Fallback image
 
   return (
-    <Link href={`/imovel/${property.id}`} className="group block w-full overflow-hidden rounded-xl">
+    <Link href={`/portal/imoveis/${property.id}`} className="group block w-full overflow-hidden rounded-xl">
         <Card className="relative w-full overflow-hidden rounded-xl shadow-md transition-all duration-300 ease-in-out group-hover:shadow-2xl group-hover:!scale-105">
         <CardContent className="p-0">
             <Image

@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BedDouble, Car, DollarSign, Home } from "lucide-react";
+import { BedDouble, Car, DollarSign, Home, Repeat } from "lucide-react";
 
 export interface Filters {
     propertyType: string;
@@ -13,6 +13,7 @@ export interface Filters {
     parkingSpaces: string;
     minPrice: string;
     maxPrice: string;
+    transactionType: string;
 }
 
 interface PropertyFiltersProps {
@@ -43,6 +44,21 @@ export function PropertyFilters({ filters, onFilterChange, cities, propertyTypes
         <Card>
             <CardContent className="p-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    {/* Filtro por Transação */}
+                    <div className="space-y-2">
+                        <Label htmlFor="transactionType" className="flex items-center gap-2"><Repeat className="h-4 w-4" />Tipo de Negócio</Label>
+                        <Select value={filters.transactionType} onValueChange={(value) => handleFilterChange('transactionType', value)}>
+                            <SelectTrigger id="transactionType">
+                                <SelectValue placeholder="Selecione..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="todos">Todos</SelectItem>
+                                <SelectItem value="venda">Venda</SelectItem>
+                                <SelectItem value="aluguel">Aluguel</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
                     {/* Filtro por Tipo */}
                     <div className="space-y-2">
                         <Label htmlFor="propertyType" className="flex items-center gap-2"><Home className="h-4 w-4" />Tipo de Imóvel</Label>

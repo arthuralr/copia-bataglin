@@ -16,18 +16,26 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 const formSchema = z.object({
   name: z.string().min(2, "O nome é obrigatório."),
-  phone: z.string().regex(/^[0-9]{10,13}$/, "Formato de WhatsApp inválido. Use apenas números (ex: 5511999998888)."),
+  phone: z.string().min(10, "Formato de telefone inválido.").max(15, "Formato de telefone inválido."),
   email: z.string().email("Formato de e-mail inválido."),
+  message: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
 interface LeadFormProps {
-    propertyId: string;
-    propertyReference: string;
+    propertyId?: string;
+    propertyReference?: string;
+    formTitle?: string;
+    formDescription?: string;
 }
 
-export function LeadForm({ propertyId, propertyReference }: LeadFormProps) {
+export function LeadForm({ 
+    propertyId, 
+    propertyReference,
+    formTitle = 'Tenho Interesse!',
+    formDescription = 'Deixe seus dados para receber mais informações sobre este imóvel.' 
+}: LeadFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { toast } = useToast();
@@ -38,6 +46,7 @@ export function LeadForm({ propertyId, propertyReference }: LeadFormProps) {
       name: '',
       phone: '',
       email: '',
+      message: '',
     },
   });
 
@@ -46,15 +55,16 @@ export function LeadForm({ propertyId, propertyReference }: LeadFormProps) {
     const db = getDatabase(app);
     const clientsRef = ref(db, 'clients');
 
-    const newLead = {
+    const newLead: { [key: string]: any } = {
       ...data,
       createdAt: serverTimestamp(),
-      interestPropertyId: propertyId,
-      interestPropertyReference: propertyReference,
-      lead: true, // Mark this entry as a lead
-      viewed: false, // Mark as unread
+      lead: true,
+      viewed: false, 
       pipelineStatus: 'novo-lead',
     };
+
+    if (propertyId) newLead.interestPropertyId = propertyId;
+    if (propertyReference) newLead.interestPropertyReference = propertyReference;
 
     try {
       await push(clientsRef, newLead);
@@ -85,8 +95,8 @@ export function LeadForm({ propertyId, propertyReference }: LeadFormProps) {
   return (
     <Card className="border-primary/50 shadow-lg">
         <CardHeader>
-            <CardTitle className='text-xl'>Tenho Interesse!</CardTitle>
-            <CardDescription>Deixe seus dados para receber mais informações sobre este imóvel.</CardDescription>
+            <CardTitle className='text-xl'>{formTitle}</CardTitle>
+            <CardDescription>{formDescription}</CardDescription>
         </CardHeader>
         <CardContent>
             <Form {...form}>
@@ -109,9 +119,9 @@ export function LeadForm({ propertyId, propertyReference }: LeadFormProps) {
                         name="phone"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>WhatsApp</FormLabel>
+                                <FormLabel>Telefone / WhatsApp</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Ex: 5511999998888" {...field} />
+                                    <Input placeholder="(XX) XXXXX-XXXX" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

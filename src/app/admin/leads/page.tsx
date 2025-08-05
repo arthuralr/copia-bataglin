@@ -72,7 +72,7 @@ export default function AdminLeadsPage() {
     if (client.interestPropertyId && client.interestPropertyReference) {
         return (
             <Button variant="link" asChild className="p-0 h-auto">
-                <Link href={`/imovel/${client.interestPropertyId}`} target="_blank">
+                <Link href={`/portal/imoveis/${client.interestPropertyId}`} target="_blank">
                     {client.interestPropertyReference}
                 </Link>
             </Button>

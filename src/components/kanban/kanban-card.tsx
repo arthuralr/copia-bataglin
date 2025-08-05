@@ -21,6 +21,8 @@ export function KanbanCard({ client, index }: KanbanCardProps) {
     // Redirect to the edit page, which is now the same as the add page but with an ID
     router.push(`/admin/clientes/editar/${client.id}`);
   }
+  
+  const hasNoPreferences = !client.interestType && !client.interestPropertyReference;
 
   return (
     <Draggable draggableId={client.id} index={index}>
@@ -52,17 +54,19 @@ export function KanbanCard({ client, index }: KanbanCardProps) {
                        <div className="text-xs text-muted-foreground flex items-center gap-2">
                             <Home className="h-3 w-3"/>
                             <Button variant="link" asChild className="p-0 h-auto text-xs">
-                                <Link href={`/imovel/${client.interestPropertyId}`} target="_blank">
+                                <Link href={`/portal/imoveis/${client.interestPropertyId}`} target="_blank">
                                     Ref: {client.interestPropertyReference}
                                 </Link>
                             </Button>
                        </div>
                     )}
 
-                    <Badge variant="secondary" className="text-emerald-700 bg-emerald-500/10 border-emerald-500/20 text-xs w-full justify-center">
-                       <Info className="h-3 w-3 mr-1" />
-                       Edite para adicionar informações
-                    </Badge>
+                    {hasNoPreferences && (
+                        <Badge variant="secondary" className="text-emerald-700 bg-emerald-500/10 border-emerald-500/20 text-xs w-full justify-center">
+                            <Info className="h-3 w-3 mr-1" />
+                            Edite para adicionar informações
+                        </Badge>
+                    )}
                 </CardContent>
             </Card>
         </div>
