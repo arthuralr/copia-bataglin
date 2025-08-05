@@ -21,6 +21,11 @@ export default {
         display: ['var(--font-montserrat)', 'sans-serif'],
       },
       colors: {
+        primary: '#d1b160',      // Sundance
+        'background-dark': '#080806', // Rangoon Green
+        'text-main': '#080806',     // Rangoon Green
+        'text-muted': '#7c7c7c',  // Boulder
+        'border-light': '#7c7c7c', // Boulder
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
@@ -30,10 +35,6 @@ export default {
         popover: {
           DEFAULT: 'hsl(var(--popover))',
           foreground: 'hsl(var(--popover-foreground))',
-        },
-        primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
         },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
