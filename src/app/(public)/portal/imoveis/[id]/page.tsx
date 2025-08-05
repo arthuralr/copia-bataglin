@@ -61,6 +61,12 @@ export default function PropertyDetailsPage() {
         </div>
     );
   }
+  
+  const mapsApiKey = process.env.NEXT_PUBLIC_MAPS_API_KEY;
+  const showMap = property.latitude && property.longitude && mapsApiKey;
+  const mapUrl = showMap 
+    ? `https://www.google.com/maps/embed/v1/place?key=${mapsApiKey}&q=${property.latitude},${property.longitude}`
+    : '';
 
   return (
     <main className="container mx-auto py-10 px-4">
@@ -144,6 +150,23 @@ export default function PropertyDetailsPage() {
                 <div className="pt-6">
                     <h3 className="text-2xl font-semibold font-display mb-4">Descrição</h3>
                     <p className="text-lg text-muted-foreground whitespace-pre-wrap">{property.description}</p>
+                </div>
+            )}
+            
+            {showMap && (
+                 <div className="pt-6">
+                    <h3 className="text-2xl font-semibold font-display mb-4">Localização</h3>
+                    <div className="w-full h-96 rounded-lg overflow-hidden border">
+                         <iframe
+                            width="100%"
+                            height="100%"
+                            style={{ border: 0 }}
+                            loading="lazy"
+                            allowFullScreen
+                            referrerPolicy="no-referrer-when-downgrade"
+                            src={mapUrl}>
+                        </iframe>
+                    </div>
                 </div>
             )}
             
