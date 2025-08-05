@@ -138,7 +138,7 @@ export default function PortalHomePage() {
       </section>
 
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <section className="w-full py-12 md:py-24 bg-card text-card-foreground">
+        <section id="servicos" className="w-full py-12 md:py-24 bg-card text-card-foreground">
             <div className="container">
             <div className="flex flex-col items-center space-y-4 text-center mb-12">
                 <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-display">

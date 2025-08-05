@@ -25,6 +25,7 @@ export default function PublicPortalLayout({
           </Link>
           <nav className="hidden md:flex items-center gap-4 text-sm font-medium text-muted-foreground">
              <Link href="/portal/imoveis" className="hover:text-primary">Imóveis</Link>
+             <Link href="/portal#servicos" className="hover:text-primary">Serviços</Link>
              <Link href="/portal/sobre" className="hover:text-primary">Sobre Nós</Link>
              <Link href="/portal/contato" className="hover:text-primary">Contato</Link>
           </nav>
