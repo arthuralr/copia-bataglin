@@ -30,7 +30,7 @@ export function HeroCarousel() {
       if (data && Array.isArray(data) && data.length > 0) {
         setImageUrls(data);
       } else {
-        // Fallback images if none are configured
+        // Fallback images if none are configured in the DB
         setImageUrls([
             'https://placehold.co/1600x900.png',
             'https://placehold.co/1600x900.png',
