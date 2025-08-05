@@ -70,7 +70,7 @@ export function SuggestionCard({ property, matches, client }: SuggestionCardProp
                 </div>
             </div>
         </CardContent>
-        <CardFooter className="p-4 pt-0 grid grid-cols-2 gap-2">
+        <CardFooter className="p-4 pt-0 flex flex-col gap-2">
              <Button asChild className="w-full" variant="outline">
                 <Link href={`/portal/imoveis/${property.id}`} target="_blank">Ver Detalhes</Link>
              </Button>
