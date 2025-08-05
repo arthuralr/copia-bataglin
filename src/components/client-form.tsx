@@ -21,6 +21,7 @@ const formSchema = z.object({
   name: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
   email: z.string().email("Formato de e-mail inválido."),
   phone: z.string().min(8, "O telefone é obrigatório."),
+  birthDate: z.string().optional(),
   interestType: z.enum(['', 'casa', 'apartamento', 'terreno']).optional(),
   interestBedrooms: z.coerce.number().optional(),
   interestArea: z.coerce.number().optional(),
@@ -50,6 +51,7 @@ export function ClientForm({ client, onFinished }: ClientFormProps) {
         name: '',
         email: '',
         phone: '',
+        birthDate: '',
         interestType: '',
         interestBedrooms: undefined,
         interestArea: undefined,
@@ -64,6 +66,7 @@ export function ClientForm({ client, onFinished }: ClientFormProps) {
     const loadClientData = (data: Client) => {
         form.reset({
             ...data,
+            birthDate: data.birthDate || '',
             interestType: data.interestType || '',
             interestBedrooms: data.interestBedrooms ?? undefined,
             interestArea: data.interestArea ?? undefined,
@@ -164,6 +167,9 @@ export function ClientForm({ client, onFinished }: ClientFormProps) {
                     <FormItem><FormLabel>Telefone</FormLabel><FormControl><Input placeholder="Ex: (11) 98765-4321" {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
             </div>
+             <FormField control={form.control} name="birthDate" render={({ field }) => (
+              <FormItem><FormLabel>Data de Nascimento</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
+            )}/>
 
             <div>
                 <h3 className="text-lg font-medium mb-2">Preferências de Imóvel (Opcional)</h3>

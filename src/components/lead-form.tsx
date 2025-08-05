@@ -18,6 +18,7 @@ const formSchema = z.object({
   name: z.string().min(2, "O nome é obrigatório."),
   phone: z.string().min(10, "Formato de telefone inválido.").max(15, "Formato de telefone inválido."),
   email: z.string().email("Formato de e-mail inválido."),
+  birthDate: z.string().optional(),
   message: z.string().optional(),
 });
 
@@ -50,6 +51,7 @@ export function LeadForm({
       name: '',
       phone: '',
       email: '',
+      birthDate: '',
       message: '',
     },
   });
@@ -139,6 +141,18 @@ export function LeadForm({
                             <FormItem>
                                 <FormControl>
                                     <Input placeholder="E-mail" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="birthDate"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormControl>
+                                    <Input type="date" placeholder="Data de Nascimento" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
