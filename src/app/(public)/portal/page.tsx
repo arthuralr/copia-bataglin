@@ -17,8 +17,7 @@ export default function PortalHomePage() {
             muted 
             className="absolute top-0 left-0 w-full h-full object-cover z-0"
         >
-            {/* Substitua este link pelo link do seu vídeo */}
-            <source src="https://assets.mixkit.co/videos/preview/mixkit-beautiful-shot-of-a-big-house-39578-large.mp4" type="video/mp4" />
+            <source src="https://gtiweb.site/videobataglin.mp4" type="video/mp4" />
             Seu navegador não suporta a tag de vídeo.
         </video>
         <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center z-10 p-4">
