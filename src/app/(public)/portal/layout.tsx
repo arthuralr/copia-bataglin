@@ -31,9 +31,9 @@ export default function PublicPortalLayout({
           <div className="flex items-center gap-2">
             <SocialLinks />
             <Button asChild variant="default" className="hidden lg:inline-flex bg-primary hover:bg-primary/90">
-                <Link href="https://wa.me/51982892257" target="_blank">
+                <Link href="https://wa.me/5551985632393" target="_blank">
                     <FaWhatsapp className="h-5 w-5 mr-2" />
-                    Fale Conosco (51) 98289-2257
+                    Fale Conosco (51) 98563-2393
                 </Link>
             </Button>
             <Button asChild>
