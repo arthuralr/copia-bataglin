@@ -162,40 +162,41 @@ export default function ManageSitePage() {
   };
 
 
-  const getSignature = async () => {
-    const response = await fetch('/api/sign-image');
-    if (!response.ok) {
-        throw new Error('Failed to get signature');
-    }
-    return response.json();
-  }
-
-  const uploadToCloudinary = async (file: File, signature: string, timestamp: number): Promise<string> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('signature', signature);
-    formData.append('timestamp', timestamp.toString());
-    formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
-
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, {
-      method: 'POST',
-      body: formData,
-    });
-
-    if (!response.ok) {
-       const errorData = await response.json();
-       throw new Error(`Failed to upload image: ${errorData.error.message}`);
-    }
-
-    const data = await response.json();
-    return data.secure_url;
-  };
-
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
       const files = event.target.files;
       if (!files || files.length === 0) return;
 
       setUploading(true);
+
+      const getSignature = async () => {
+        const response = await fetch('/api/sign-image');
+        if (!response.ok) {
+            throw new Error('Failed to get signature');
+        }
+        return response.json();
+      }
+
+      const uploadToCloudinary = async (file: File, signature: string, timestamp: number): Promise<string> => {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('signature', signature);
+        formData.append('timestamp', timestamp.toString());
+        formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
+
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(`Failed to upload image: ${errorData.error.message}`);
+        }
+
+        const data = await response.json();
+        return data.secure_url;
+      };
+
       try {
           for (const file of Array.from(files)) {
               if (!file.type.startsWith('image/')) {
