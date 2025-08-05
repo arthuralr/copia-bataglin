@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getDatabase, ref, push, serverTimestamp } from "firebase/database";
 import { app } from '@/lib/firebase';
 import type { Property } from '@/types';
+import Link from 'next/link';
 
 const formSchema = z.object({
   // Identificação
@@ -276,6 +277,17 @@ export function PropertyUploader() {
                     <FormField control={form.control} name="longitude" render={({ field }) => (
                         <FormItem><FormLabel>Longitude</FormLabel><FormControl><Input type="number" step="any" placeholder="Ex: -46.6333" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )}/>
+                </div>
+                <div className="space-y-2 pt-2">
+                    <Button asChild variant="link" className="p-0 h-auto">
+                        <Link href="https://www.google.com/maps" target="_blank">
+                            <MapPin className="mr-2 h-4 w-4"/>
+                            Encontrar Coordenadas no Google Maps
+                        </Link>
+                    </Button>
+                    <p className="text-xs text-muted-foreground">
+                        Dica: No Google Maps, procure o endereço, clique com o botão direito do mouse no local exato e o primeiro item que aparece no menu são as coordenadas. É só clicar nelas para copiar.
+                    </p>
                 </div>
               </div>
             </div>
