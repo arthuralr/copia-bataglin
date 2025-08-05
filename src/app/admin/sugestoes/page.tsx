@@ -1,4 +1,5 @@
 'use client';
+
 import { useState, useEffect, useMemo } from 'react';
 import type { Client, Property } from '@/types';
 import { getDatabase, ref, onValue } from 'firebase/database';
