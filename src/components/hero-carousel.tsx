@@ -25,7 +25,7 @@ export function HeroCarousel() {
     const db = getDatabase(app);
     const carouselRef = ref(db, 'homepageCarouselImages');
 
-    onValue(carouselRef, (snapshot) => {
+    const unsubscribe = onValue(carouselRef, (snapshot) => {
       const data = snapshot.val();
       if (data && Array.isArray(data) && data.length > 0) {
         setImageUrls(data);
@@ -39,6 +39,9 @@ export function HeroCarousel() {
       }
       setLoading(false);
     });
+
+    // Cleanup subscription on component unmount
+    return () => unsubscribe();
   }, []);
 
   if (loading) {
