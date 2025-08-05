@@ -7,12 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Save, Upload, Trash2, Instagram, MessageCircle, Facebook } from 'lucide-react';
+import { Loader2, Save, Upload, Trash2, Instagram, MessageCircle, Facebook, Eye } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Label } from '@/components/ui/label';
+import Link from 'next/link';
 
 interface CarouselImage {
     url: string;
@@ -246,6 +247,12 @@ export default function ManageSitePage() {
     <div className="space-y-6">
        <div className="flex justify-between items-center">
         <h1 className="text-lg font-semibold md:text-2xl">Configurações do Site</h1>
+        <Button asChild>
+            <Link href="/portal" target="_blank">
+                <Eye className="mr-2 h-4 w-4" />
+                Ver Site
+            </Link>
+        </Button>
       </div>
       
       <Tabs defaultValue="carousel">
