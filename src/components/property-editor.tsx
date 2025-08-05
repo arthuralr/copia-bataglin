@@ -212,14 +212,14 @@ export function PropertyEditor() {
   return (
     <Card className="w-full max-w-4xl mx-auto">
       <CardHeader>
-        <CardTitle className="text-center font-headline text-3xl">Editar Imóvel</CardTitle>
+        <CardTitle className="text-center font-display text-3xl">Editar Imóvel</CardTitle>
         <CardDescription className="text-center">Modifique os campos abaixo e salve as alterações.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="space-y-4">
-              <h3 className="text-xl font-semibold flex items-center gap-2"><Building className="h-5 w-5"/> Identificação do Imóvel</h3>
+              <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><Building className="h-5 w-5"/> Identificação do Imóvel</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                 <FormField control={form.control} name="referenceCode" render={({ field }) => (
                   <FormItem>
@@ -259,7 +259,7 @@ export function PropertyEditor() {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-xl font-semibold flex items-center gap-2"><MapPin className="h-5 w-5"/> Localização</h3>
+              <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><MapPin className="h-5 w-5"/> Localização</h3>
               <div className="p-4 border rounded-lg space-y-4">
                 <FormField control={form.control} name="address" render={({ field }) => (
                   <FormItem>
@@ -306,7 +306,7 @@ export function PropertyEditor() {
             </div>
             
             <div className="space-y-4">
-                <h3 className="text-xl font-semibold flex items-center gap-2"><DollarSign className="h-5 w-5"/> Valores</h3>
+                <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><DollarSign className="h-5 w-5"/> Valores</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                     <FormField control={form.control} name="price" render={({ field }) => (
                         <FormItem><FormLabel>Valor de Venda/Aluguel (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 500000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
@@ -321,7 +321,7 @@ export function PropertyEditor() {
             </div>
 
             <div className="space-y-4">
-                <h3 className="text-xl font-semibold flex items-center gap-2"><Home className="h-5 w-5"/> Características</h3>
+                <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><Home className="h-5 w-5"/> Características</h3>
                 <div className="p-4 border rounded-lg space-y-4">
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="totalArea" render={({ field }) => (
@@ -353,7 +353,7 @@ export function PropertyEditor() {
             </div>
 
             <div className="space-y-4">
-                <h3 className="text-xl font-semibold flex items-center gap-2"><User className="h-5 w-5"/> Contato Responsável</h3>
+                <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><User className="h-5 w-5"/> Contato Responsável</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                     <FormField control={form.control} name="realtorName" render={({ field }) => (
                         <FormItem><FormLabel>Nome do Corretor</FormLabel><FormControl><Input placeholder="Ex: João Silva" {...field} /></FormControl><FormMessage /></FormItem>
@@ -368,7 +368,7 @@ export function PropertyEditor() {
             </div>
             
             <div className="space-y-4 p-4 border rounded-lg">
-                <h3 className="text-lg font-semibold">Imagens Atuais</h3>
+                <h3 className="text-lg font-semibold font-display">Imagens Atuais</h3>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
                     {existingImages.map(url => (
                         <div key={url} className="relative group">

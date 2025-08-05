@@ -53,7 +53,7 @@ export default function PropertyDetailsPage() {
   if (!property) {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">
-            <h2 className="text-2xl font-bold mb-4">Imóvel não encontrado</h2>
+            <h2 className="text-2xl font-bold mb-4 font-display">Imóvel não encontrado</h2>
             <p className="text-muted-foreground mb-6">O imóvel que você está procurando não existe ou foi removido.</p>
             <Button asChild>
                 <Link href="/portal/imoveis">Voltar para a Galeria</Link>

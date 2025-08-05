@@ -193,7 +193,7 @@ export function PropertyUploader() {
 
             {/* Identificação do Imóvel */}
             <div className="space-y-4">
-              <h3 className="text-xl font-semibold flex items-center gap-2"><Building className="h-5 w-5"/> Identificação do Imóvel</h3>
+              <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><Building className="h-5 w-5"/> Identificação do Imóvel</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                 <FormField control={form.control} name="referenceCode" render={({ field }) => (
                   <FormItem>
@@ -234,7 +234,7 @@ export function PropertyUploader() {
 
             {/* Localização */}
             <div className="space-y-4">
-              <h3 className="text-xl font-semibold flex items-center gap-2"><MapPin className="h-5 w-5"/> Localização</h3>
+              <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><MapPin className="h-5 w-5"/> Localização</h3>
               <div className="p-4 border rounded-lg space-y-4">
                 <FormField control={form.control} name="address" render={({ field }) => (
                   <FormItem>
@@ -282,7 +282,7 @@ export function PropertyUploader() {
             
             {/* Preços */}
             <div className="space-y-4">
-                <h3 className="text-xl font-semibold flex items-center gap-2"><DollarSign className="h-5 w-5"/> Valores</h3>
+                <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><DollarSign className="h-5 w-5"/> Valores</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                     <FormField control={form.control} name="price" render={({ field }) => (
                         <FormItem><FormLabel>Valor de Venda/Aluguel (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 500000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
@@ -298,7 +298,7 @@ export function PropertyUploader() {
 
             {/* Características e Descrição */}
             <div className="space-y-4">
-                <h3 className="text-xl font-semibold flex items-center gap-2"><Home className="h-5 w-5"/> Características</h3>
+                <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><Home className="h-5 w-5"/> Características</h3>
                 <div className="p-4 border rounded-lg space-y-4">
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="totalArea" render={({ field }) => (
@@ -331,7 +331,7 @@ export function PropertyUploader() {
 
              {/* Informações de Contato */}
             <div className="space-y-4">
-                <h3 className="text-xl font-semibold flex items-center gap-2"><User className="h-5 w-5"/> Contato Responsável</h3>
+                <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><User className="h-5 w-5"/> Contato Responsável</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                     <FormField control={form.control} name="realtorName" render={({ field }) => (
                         <FormItem><FormLabel>Nome do Corretor</FormLabel><FormControl><Input placeholder="Ex: João Silva" {...field} /></FormControl><FormMessage /></FormItem>

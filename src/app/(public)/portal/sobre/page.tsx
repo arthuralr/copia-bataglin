@@ -70,7 +70,7 @@ export default function AboutUsPage() {
                                 <AvatarImage src="https://placehold.co/100x100.png" alt="João Bataglin" data-ai-hint="person portrait"/>
                                 <AvatarFallback>JB</AvatarFallback>
                             </Avatar>
-                            <h4 className="text-xl font-bold">João Bataglin</h4>
+                            <h4 className="text-xl font-bold font-display">João Bataglin</h4>
                             <p className="text-muted-foreground">Fundador & CEO</p>
                         </div>
                          <div className="flex flex-col items-center text-center">
@@ -78,7 +78,7 @@ export default function AboutUsPage() {
                                 <AvatarImage src="https://placehold.co/100x100.png" alt="Maria Silva" data-ai-hint="person portrait"/>
                                 <AvatarFallback>MS</AvatarFallback>
                             </Avatar>
-                            <h4 className="text-xl font-bold">Maria Silva</h4>
+                            <h4 className="text-xl font-bold font-display">Maria Silva</h4>
                             <p className="text-muted-foreground">Gerente de Vendas</p>
                         </div>
                          <div className="flex flex-col items-center text-center">
@@ -86,7 +86,7 @@ export default function AboutUsPage() {
                                 <AvatarImage src="https://placehold.co/100x100.png" alt="Carlos Pereira" data-ai-hint="person portrait"/>
                                 <AvatarFallback>CP</AvatarFallback>
                             </Avatar>
-                            <h4 className="text-xl font-bold">Carlos Pereira</h4>
+                            <h4 className="text-xl font-bold font-display">Carlos Pereira</h4>
                             <p className="text-muted-foreground">Especialista em Locação</p>
                         </div>
                     </div>
