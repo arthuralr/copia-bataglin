@@ -2,10 +2,45 @@
 import { PublicGallery } from '@/components/public-gallery';
 import { SearchForm } from '@/components/search-form';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, FileCheck, Handshake, Home, FilePenLine, FileText, Scale } from 'lucide-react';
 import Link from 'next/link';
 
 export default function PortalHomePage() {
+    
+    const services = [
+    {
+      icon: FileCheck,
+      title: 'Regularização De Imóveis',
+      description: 'Legalizamos imóveis com documentação irregular, garantindo segurança jurídica e possibilidade de negociação futura.',
+    },
+    {
+      icon: Handshake,
+      title: 'Contrato De Compra E Venda',
+      description: 'Preparamos contratos claros e personalizados, assegurando os direitos e deveres de ambas as partes na negociação.',
+    },
+    {
+      icon: Home,
+      title: 'Condomínio E Loteamentos',
+      description: 'Cuidamos da criação e regularização completa de empreendimentos, desde o projeto até o registro das unidades.',
+    },
+    {
+      icon: FilePenLine,
+      title: 'Retificação De Matrículas',
+      description: 'Corrigimos dados incorretos ou incompletos no registro de imóveis, adequando a matrícula à realidade do imóvel.',
+    },
+    {
+      icon: FileText,
+      title: 'Usucapião',
+      description: 'Viabilizamos o reconhecimento legal da posse contínua, garantindo a titularidade formal do imóvel ao ocupante.',
+    },
+    {
+      icon: Scale,
+      title: 'Adjudicação Compulsória',
+      description: 'Realizamos a transferência judicial da propriedade quando o vendedor se recusa a formalizar a escritura após o pagamento.',
+    },
+  ];
+
+
     return (
     <>
       <section 
@@ -54,6 +89,27 @@ export default function PortalHomePage() {
                 </Button>
             </div>
          </div>
+      </section>
+
+      <section className="w-full py-12 md:py-24 bg-card text-card-foreground">
+        <div className="container">
+          <div className="flex flex-col items-center space-y-4 text-center mb-12">
+            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">
+              Nossos Serviços De Registro E Regularização Imobiliária
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {services.map((service, index) => (
+              <div key={index} className="flex flex-col items-start text-left p-6 bg-background rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                <div className="bg-primary/10 p-3 rounded-full mb-4">
+                  <service.icon className="h-8 w-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-bold font-headline mb-2">{service.title}</h3>
+                <p className="text-muted-foreground">{service.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
       
       <section className="w-full py-12 md:py-24 bg-muted/40">
