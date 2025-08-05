@@ -147,17 +147,18 @@ export default function PortalHomePage() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                 {services.map((service, index) => (
-                    <div 
-                        key={index} 
-                        onClick={() => handleServiceClick(service.title)}
-                        className="flex flex-col items-start text-left p-6 bg-background rounded-lg shadow-md hover:shadow-xl hover:scale-105 transition-all duration-300 cursor-pointer"
-                    >
-                        <div className="bg-primary/10 p-3 rounded-full mb-4">
-                        <service.icon className="h-8 w-8 text-primary" />
+                    <DialogTrigger asChild key={index}>
+                        <div 
+                            onClick={() => handleServiceClick(service.title)}
+                            className="flex flex-col items-start text-left p-6 bg-background rounded-lg shadow-md hover:shadow-xl hover:scale-105 transition-all duration-300 cursor-pointer"
+                        >
+                            <div className="bg-primary/10 p-3 rounded-full mb-4">
+                            <service.icon className="h-8 w-8 text-primary" />
+                            </div>
+                            <h3 className="text-xl font-bold font-headline mb-2">{service.title}</h3>
+                            <p className="text-muted-foreground">{service.description}</p>
                         </div>
-                        <h3 className="text-xl font-bold font-headline mb-2">{service.title}</h3>
-                        <p className="text-muted-foreground">{service.description}</p>
-                    </div>
+                    </DialogTrigger>
                 ))}
             </div>
             </div>
