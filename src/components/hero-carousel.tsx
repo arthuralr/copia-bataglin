@@ -32,8 +32,8 @@ export function HeroCarousel() {
       } else {
         // Fallback images if none are configured in the DB
         setImageUrls([
-            'https://placehold.co/1600x900.png',
-            'https://placehold.co/1600x900.png',
+            'https://placehold.co/1920x1080.png',
+            'https://placehold.co/1920x1080.png',
         ]);
       }
       setLoading(false);
@@ -50,7 +50,7 @@ export function HeroCarousel() {
   return (
     <Carousel
         plugins={[plugin.current]}
-        className="w-full h-full absolute inset-0"
+        className="w-full h-full"
         onMouseEnter={plugin.current.stop}
         onMouseLeave={plugin.current.reset}
         opts={{ loop: true }}
