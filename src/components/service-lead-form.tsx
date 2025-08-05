@@ -110,9 +110,8 @@ export function ServiceLeadForm({
                         name="name"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Nome Completo</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Seu nome completo" {...field} />
+                                    <Input placeholder="Nome Completo" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -123,9 +122,8 @@ export function ServiceLeadForm({
                         name="email"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Seu melhor e-mail</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="seu@email.com" {...field} />
+                                    <Input placeholder="Seu melhor e-mail" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -136,9 +134,8 @@ export function ServiceLeadForm({
                         name="phone"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Telefone / WhatsApp</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="(XX) XXXXX-XXXX" {...field} />
+                                    <Input placeholder="Telefone / WhatsApp" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

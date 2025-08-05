@@ -109,9 +109,8 @@ export function LeadForm({
                         name="name"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Nome Completo</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Seu nome" {...field} />
+                                    <Input placeholder="Nome Completo" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -122,9 +121,8 @@ export function LeadForm({
                         name="phone"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Telefone / WhatsApp</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="(XX) XXXXX-XXXX" {...field} />
+                                    <Input placeholder="Telefone / WhatsApp" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -135,9 +133,8 @@ export function LeadForm({
                         name="email"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>E-mail</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="seu@email.com" {...field} />
+                                    <Input placeholder="E-mail" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
