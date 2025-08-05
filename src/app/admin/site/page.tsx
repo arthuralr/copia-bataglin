@@ -39,7 +39,12 @@ export default function ManageSitePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Contacts States
-  const [contacts, setContacts] = useState<SiteContacts>({ instagram: '', whatsapp: '', facebook: '', linkedin: '' });
+  const [contacts, setContacts] = useState<SiteContacts>({ 
+    instagram: 'https://www.instagram.com/paulo.bataglin_assessoria/', 
+    whatsapp: 'https://wa.me/5551985632393', 
+    facebook: 'https://www.facebook.com/paulobataglinconsultoriamobiliaria', 
+    linkedin: 'https://www.linkedin.com/in/paulo-bataglin-8a1928152/?originalSubdomain=br' 
+  });
   const [savingContacts, setSavingContacts] = useState(false);
 
   const { toast } = useToast();
