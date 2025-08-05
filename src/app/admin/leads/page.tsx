@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Trash2, User, Mail, Phone, Home } from 'lucide-react';
+import { Trash2, User, Mail, Phone, Home, CheckSquare } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -71,14 +71,25 @@ export default function AdminLeadsPage() {
   const getInterestText = (client: Client) => {
     if (client.interestPropertyId && client.interestPropertyReference) {
         return (
-            <Button variant="link" asChild className="p-0 h-auto">
-                <Link href={`/portal/imoveis/${client.interestPropertyId}`} target="_blank">
-                    {client.interestPropertyReference}
-                </Link>
-            </Button>
+            <div className="flex items-center gap-2">
+                <Home className='h-4 w-4'/>
+                <Button variant="link" asChild className="p-0 h-auto">
+                    <Link href={`/portal/imoveis/${client.interestPropertyId}`} target="_blank">
+                        {client.interestPropertyReference}
+                    </Link>
+                </Button>
+            </div>
         )
     }
-    return 'Nenhum imóvel de interesse';
+    if (client.interestService) {
+        return (
+            <div className="flex items-center gap-2">
+                <CheckSquare className='h-4 w-4' />
+                <span>{client.interestService}</span>
+            </div>
+        )
+    }
+    return 'Nenhum interesse específico';
   }
 
 
@@ -113,7 +124,7 @@ export default function AdminLeadsPage() {
                   <TableHead>Nome</TableHead>
                   <TableHead className="hidden md:table-cell">Email</TableHead>
                   <TableHead className="hidden md:table-cell">Telefone</TableHead>
-                  <TableHead>Imóvel de Interesse</TableHead>
+                  <TableHead>Interesse</TableHead>
                   <TableHead>
                     <span className="sr-only">Ações</span>
                   </TableHead>
@@ -127,9 +138,8 @@ export default function AdminLeadsPage() {
                        <TableCell className="hidden md:table-cell"><Mail className='h-4 w-4 text-muted-foreground inline-block mr-2'/>{lead.email}</TableCell>
                        <TableCell className="hidden md:table-cell"><Phone className='h-4 w-4 text-muted-foreground inline-block mr-2'/>{lead.phone}</TableCell>
                        <TableCell>
-                         <div className="flex items-center gap-2 text-muted-foreground">
-                            <Home className='h-4 w-4'/>
-                            <span>{getInterestText(lead)}</span>
+                         <div className="text-muted-foreground">
+                            {getInterestText(lead)}
                          </div>
                         </TableCell>
                       <TableCell>

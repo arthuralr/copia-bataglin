@@ -58,6 +58,7 @@ export type Client = {
   interestPropertyReference?: string;
   interestMinPrice?: number;
   interestMaxPrice?: number;
+  interestService?: string;
 }
 
 export type Event = {
