@@ -29,6 +29,12 @@ export default function PublicPortalLayout({
           </nav>
           <div className="flex items-center gap-2">
             <SocialLinks />
+            <Button asChild variant="ghost" className="hidden lg:inline-flex bg-green-500 text-white hover:bg-green-600">
+                <Link href="https://wa.me/51982892257" target="_blank">
+                    <FaWhatsapp className="h-5 w-5 mr-2" />
+                    Fale Conosco (51) 98289-2257
+                </Link>
+            </Button>
             <Button asChild>
                 <Link href="/portal/vender">Anuncie seu Imóvel</Link>
             </Button>
