@@ -145,9 +145,14 @@ export function PropertyUploader() {
       
       const db = getDatabase(app);
       const propertiesRef = ref(db, 'properties');
+
+      const sanitizedData = Object.entries(propertyData).reduce((acc, [key, value]) => {
+        acc[key as keyof typeof propertyData] = value === '' || value === undefined ? null : value;
+        return acc;
+      }, {} as { [key: string]: any });
       
-      const newProperty: Omit<Property, 'id' | 'createdAt'> & { createdAt: any, zipCode?: string } = {
-        ...propertyData,
+      const newProperty: Omit<Property, 'id' | 'createdAt'> & { createdAt: any } = {
+        ...sanitizedData,
         imageUrls: imageUrls,
         createdAt: serverTimestamp(),
         // Support for old fields for compatibility

@@ -169,11 +169,16 @@ export function PropertyEditor() {
       const db = getDatabase(app);
       const propertyRef = ref(db, `properties/${propertyId}`);
       
-      const { ...restData } = await get(propertyRef).then(snap => snap.val());
+      const existingData = await get(propertyRef).then(snap => snap.val());
       
+      const sanitizedData = Object.entries(propertyData).reduce((acc, [key, value]) => {
+        acc[key as keyof typeof propertyData] = value === '' || value === undefined ? null : value;
+        return acc;
+      }, {} as { [key: string]: any });
+
       const updatedPropertyData = {
-        ...restData,
-        ...propertyData,
+        ...existingData,
+        ...sanitizedData,
         imageUrls: finalImageUrls,
         name: `${propertyData.propertyType} em ${propertyData.neighborhood}`,
         location: `${propertyData.city}, ${propertyData.state}`,
