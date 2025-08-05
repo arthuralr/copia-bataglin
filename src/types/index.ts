@@ -50,6 +50,7 @@ export type Client = {
   lead?: boolean;
   viewed?: boolean;
   pipelineStatus?: string;
+  source?: string;
   // New interest fields
   interestType?: 'casa' | 'apartamento' | 'terreno' | '';
   interestBedrooms?: number;

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign, Lightbulb, Trello } from 'lucide-react';
+import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign, Lightbulb, Trello, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/auth-context';
 import { cn } from '@/lib/utils';
@@ -48,6 +48,7 @@ export function AdminNav() {
     { href: '/admin/sugestoes', label: 'Sugestões', icon: Lightbulb },
     { href: '/admin/agenda', label: 'Agenda', icon: Calendar },
     { href: '/admin/financeiro', label: 'Financeiro', icon: DollarSign },
+    { href: '/admin/relatorios', label: 'Relatórios', icon: BarChart3 },
     { href: '/admin/site', label: 'Site', icon: Settings },
   ];
 
