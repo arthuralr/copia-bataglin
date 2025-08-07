@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign, Lightbulb, Trello, BarChart3 } from 'lucide-react';
+import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign, Lightbulb, Trello, BarChart3, Users2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/auth-context';
 import { cn } from '@/lib/utils';
@@ -12,7 +12,7 @@ import type { Client } from '@/types';
 
 export function AdminNav() {
   const pathname = usePathname();
-  const { logout } = useAuth();
+  const { logout, userProfile } = useAuth();
   const router = useRouter();
   const [newLeadsCount, setNewLeadsCount] = useState(0);
 
@@ -49,8 +49,13 @@ export function AdminNav() {
     { href: '/admin/agenda', label: 'Agenda', icon: Calendar },
     { href: '/admin/financeiro', label: 'Financeiro', icon: DollarSign },
     { href: '/admin/relatorios', label: 'Relatórios', icon: BarChart3 },
+    { href: '/admin/colaboradores', label: 'Colaboradores', icon: Users2, adminOnly: true },
     { href: '/admin/site', label: 'Site', icon: Settings },
   ];
+  
+  const filteredNavItems = navItems.filter(item => {
+    return !item.adminOnly || userProfile?.role === 'admin';
+  });
 
   return (
     <div className="hidden border-r bg-background md:block">
@@ -63,7 +68,7 @@ export function AdminNav() {
         </div>
         <div className="flex-1">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-            {navItems.map((item) => (
+            {filteredNavItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}

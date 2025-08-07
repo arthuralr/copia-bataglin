@@ -100,3 +100,10 @@ export type Category = {
     name: string;
     type: 'income' | 'expense';
 }
+
+export type UserProfile = {
+    uid: string;
+    name: string;
+    email: string;
+    role: 'admin' | 'colaborador';
+}

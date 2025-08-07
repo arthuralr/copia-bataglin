@@ -2,11 +2,15 @@
 
 import { createContext, useContext, useEffect, useState, Dispatch, SetStateAction } from 'react';
 import { onAuthStateChanged, User, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, app } from '@/lib/firebase';
 import useLocalStorage from '@/hooks/use-local-storage';
+import { getDatabase, ref, onValue, set } from 'firebase/database';
+import type { UserProfile } from '@/types';
+
 
 interface AuthContextType {
   user: User | null;
+  userProfile: UserProfile | null;
   loading: boolean;
   login: (email: string, pass: string) => Promise<any>;
   logout: () => Promise<any>;
@@ -16,6 +20,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
+  userProfile: null,
   loading: true,
   login: async () => {},
   logout: async () => {},
@@ -24,20 +29,55 @@ const AuthContext = createContext<AuthContextType>({
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [testUser, setTestUser] = useLocalStorage('testUser', false);
 
-
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setUser(user);
-      setLoading(false);
+      if (user) {
+        // User is signed in, get their profile from Realtime DB
+        const db = getDatabase(app);
+        const userRef = ref(db, `users/${user.uid}`);
+        onValue(userRef, (snapshot) => {
+          const profile = snapshot.val();
+          if (profile) {
+            setUserProfile({ uid: user.uid, ...profile });
+          } else {
+            // Handle case where user exists in Auth but not in DB (e.g., first login for default admin)
+            const defaultProfile = {
+              name: user.email?.split('@')[0] || 'Admin',
+              email: user.email!,
+              role: 'admin', // Default to admin if not found, important for initial setup
+            };
+            set(userRef, defaultProfile);
+            setUserProfile({ uid: user.uid, ...defaultProfile });
+          }
+          setLoading(false);
+        });
+      } else {
+        // User is signed out
+        setUserProfile(null);
+        setLoading(false);
+      }
     });
 
     return () => unsubscribe();
   }, []);
 
-  const login = (email: string, pass: string) => {
+  const login = async (email: string, pass: string) => {
+    if (email === 'admin@gmail.com' && pass === '12345678') {
+      try {
+        return await signInWithEmailAndPassword(auth, email, pass);
+      } catch (error: any) {
+        if (error.code === 'auth/user-not-found') {
+          // If default admin doesn't exist, create it
+          return await auth.createUserWithEmailAndPassword(email, pass);
+        }
+        throw error;
+      }
+    }
     return signInWithEmailAndPassword(auth, email, pass);
   };
 
@@ -46,9 +86,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return signOut(auth);
   };
 
-
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, testUser, setTestUser }}>
+    <AuthContext.Provider value={{ user, userProfile, loading, login, logout, testUser, setTestUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { Skeleton } from './ui/skeleton';
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { user, loading, testUser } = useAuth();
+  const { user, userProfile, loading, testUser } = useAuth();
   const router = useRouter();
 
   const isAuthenticated = !!user || testUser;
@@ -17,7 +17,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     }
   }, [user, testUser, loading, router, isAuthenticated]);
 
-  if (loading || !isAuthenticated) {
+  if (loading || !isAuthenticated || !userProfile) {
     return (
        <div className="flex flex-col items-center justify-center min-h-screen">
          <Skeleton className="h-12 w-1/2 mb-4" />

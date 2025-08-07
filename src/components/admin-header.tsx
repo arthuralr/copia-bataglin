@@ -16,7 +16,8 @@ import {
   Lightbulb,
   Settings,
   Target,
-  Trello
+  Trello,
+  Users2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -39,7 +40,7 @@ import { Badge } from './ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
 
 export function AdminHeader() {
-  const { logout } = useAuth();
+  const { logout, userProfile } = useAuth();
   const router = useRouter();
   const [newLeads, setNewLeads] = useState<Client[]>([]);
   const newLeadsCount = newLeads.length;
@@ -77,8 +78,9 @@ export function AdminHeader() {
     { href: '/admin/agenda', label: 'Agenda', icon: Calendar },
     { href: '/admin/financeiro', label: 'Financeiro', icon: DollarSign },
     { href: '/admin/relatorios', label: 'Relatórios', icon: BarChart3 },
+    { href: '/admin/colaboradores', label: 'Colaboradores', icon: Users2, adminOnly: true },
     { href: '/admin/site', label: 'Site', icon: Settings },
-  ];
+  ].filter(item => !item.adminOnly || userProfile?.role === 'admin');
 
 
   return (
