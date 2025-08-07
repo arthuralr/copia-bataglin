@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useState, Dispatch, SetStateAction } from 'react';
 import { onAuthStateChanged, User, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { auth, app } from '@/lib/firebase';
-import useLocalStorage from '@/hooks/use-local-storage';
 import { getDatabase, ref, onValue, set } from 'firebase/database';
 import type { UserProfile } from '@/types';
 
@@ -14,8 +13,6 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, pass: string) => Promise<any>;
   logout: () => Promise<any>;
-  testUser: boolean;
-  setTestUser?: Dispatch<SetStateAction<boolean>>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -24,40 +21,44 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   login: async () => {},
   logout: async () => {},
-  testUser: false,
 });
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [testUser, setTestUser] = useLocalStorage('testUser', false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setUser(user);
+      setLoading(true);
       if (user) {
-        // User is signed in, get their profile from Realtime DB
+        setUser(user);
         const db = getDatabase(app);
         const userRef = ref(db, `users/${user.uid}`);
+        
         onValue(userRef, (snapshot) => {
           const profile = snapshot.val();
           if (profile) {
             setUserProfile({ uid: user.uid, ...profile });
           } else {
-            // Handle case where user exists in Auth but not in DB (e.g., first login for default admin)
-            const defaultProfile = {
-              name: user.email?.split('@')[0] || 'Admin',
-              email: user.email!,
-              role: 'admin', // Default to admin if not found, important for initial setup
-            };
-            set(userRef, defaultProfile);
-            setUserProfile({ uid: user.uid, ...defaultProfile });
+             // This case handles the very first admin login where the user might exist
+             // in Auth but not yet in the Realtime Database.
+             const defaultAdminProfile: Omit<UserProfile, 'uid'> = {
+                name: user.email?.split('@')[0] || 'Admin User',
+                email: user.email!,
+                role: 'admin'
+             };
+             set(userRef, defaultAdminProfile);
+             setUserProfile({uid: user.uid, ...defaultAdminProfile});
           }
           setLoading(false);
+        }, (error) => {
+            console.error("Error fetching user profile:", error);
+            setLoading(false);
         });
+
       } else {
-        // User is signed out
+        setUser(null);
         setUserProfile(null);
         setLoading(false);
       }
@@ -69,25 +70,27 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const login = async (email: string, pass: string) => {
     if (email === 'admin@gmail.com' && pass === '12345678') {
       try {
+        // Attempt to sign in first
         return await signInWithEmailAndPassword(auth, email, pass);
       } catch (error: any) {
+        // If the user does not exist, create it
         if (error.code === 'auth/user-not-found') {
-          // If default admin doesn't exist, create it
           return await auth.createUserWithEmailAndPassword(email, pass);
         }
+        // For other errors (like wrong password), re-throw the error
         throw error;
       }
     }
+    // For any other user, just attempt to sign in
     return signInWithEmailAndPassword(auth, email, pass);
   };
 
   const logout = () => {
-    setTestUser(false);
     return signOut(auth);
   };
 
   return (
-    <AuthContext.Provider value={{ user, userProfile, loading, login, logout, testUser, setTestUser }}>
+    <AuthContext.Provider value={{ user, userProfile, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
