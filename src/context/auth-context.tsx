@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, Dispatch, SetStateAction } from 'react';
-import { onAuthStateChanged, User, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { onAuthStateChanged, User, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth, app } from '@/lib/firebase';
 import { getDatabase, ref, onValue, set } from 'firebase/database';
 import type { UserProfile } from '@/types';
@@ -33,6 +33,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setLoading(true);
       if (user) {
         setUser(user);
+        
+        // Base system user bypasses database check
+        if (user.email === 'admin@gmail.com') {
+          setUserProfile({
+            uid: user.uid,
+            name: 'Admin',
+            email: user.email,
+            role: 'admin',
+          });
+          setLoading(false);
+          return;
+        }
+
         const db = getDatabase(app);
         const userRef = ref(db, `users/${user.uid}`);
         
@@ -41,8 +54,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           if (profile) {
             setUserProfile({ uid: user.uid, ...profile });
           } else {
-             // This case handles the very first admin login where the user might exist
-             // in Auth but not yet in the Realtime Database.
+             // This case handles user creation via Auth but not yet in RTDB.
+             // e.g. first-time admin login.
              const defaultAdminProfile: Omit<UserProfile, 'uid'> = {
                 name: user.email?.split('@')[0] || 'Admin User',
                 email: user.email!,
@@ -75,7 +88,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       } catch (error: any) {
         // If the user does not exist, create it
         if (error.code === 'auth/user-not-found') {
-          return await auth.createUserWithEmailAndPassword(email, pass);
+          return await createUserWithEmailAndPassword(auth, email, pass);
         }
         // For other errors (like wrong password), re-throw the error
         throw error;
