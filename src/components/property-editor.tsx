@@ -501,8 +501,8 @@ export function PropertyEditor() {
             <div className="space-y-4 p-4 border rounded-lg">
                 <h3 className="text-lg font-semibold font-display">Imagens Atuais</h3>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
-                    {existingImages.map(img => (
-                        <div key={img.url} className="relative group">
+                    {existingImages.map((img, index) => (
+                        <div key={`${img.url}-${index}`} className="relative group">
                             <Image src={img.url} alt="Imagem do imóvel" width={150} height={150} className="rounded-md object-cover aspect-square" />
                             <Button 
                                 type="button"
