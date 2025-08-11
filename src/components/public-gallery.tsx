@@ -55,7 +55,9 @@ export function PublicGallery({ showFilters = false, initialLimit, initialSearch
   }, [initialLimit]);
 
   const filteredProperties = useMemo(() => {
-    return properties.filter(prop => {
+    return properties
+    .filter(prop => prop.status !== 'arquivado') // Exclude archived properties
+    .filter(prop => {
         const searchTermMatch = 
             (prop.referenceCode?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
             (prop.propertyType?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||

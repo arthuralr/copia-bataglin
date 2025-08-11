@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useParams, useRouter } from 'next/navigation';
-import { Upload, Loader2, Building, Home, DollarSign, User, MapPin, X, File as FileIcon, Trash2 } from 'lucide-react';
+import { Upload, Loader2, Building, Home, DollarSign, User, MapPin, X, File as FileIcon, Trash2, Archive } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,6 +25,7 @@ const formSchema = z.object({
   referenceCode: z.string().min(1, "A referência é obrigatória."),
   transactionType: z.enum(['venda', 'aluguel'], { required_error: "Selecione o tipo de transação." }),
   propertyType: z.enum(['terreno', 'casa', 'apartamento'], { required_error: "Selecione o tipo de imóvel." }),
+  status: z.enum(['ativo', 'arquivado']).default('ativo'),
   
   // Localização
   address: z.string().min(1, "O endereço é obrigatório."),
@@ -71,7 +72,9 @@ export function PropertyEditor() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {},
+    defaultValues: {
+      status: 'ativo',
+    },
   });
 
   useEffect(() => {
@@ -85,6 +88,7 @@ export function PropertyEditor() {
         const data = snapshot.val();
         form.reset({
           ...data,
+          status: data.status || 'ativo',
           price: data.price ?? undefined,
           iptu: data.iptu ?? undefined,
           condoFee: data.condoFee ?? undefined,
@@ -313,7 +317,7 @@ export function PropertyEditor() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="space-y-4">
               <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><Building className="h-5 w-5"/> Identificação do Imóvel</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg">
                 <FormField control={form.control} name="referenceCode" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Código/Referência</FormLabel>
@@ -321,6 +325,21 @@ export function PropertyEditor() {
                     <FormMessage />
                   </FormItem>
                 )}/>
+                <FormField control={form.control} name="status" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Status</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="ativo">Ativo (Visível no site)</SelectItem>
+                        <SelectItem value="arquivado">Arquivado (Oculto no site)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}/>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg">
                 <FormField control={form.control} name="transactionType" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tipo de Transação</FormLabel>

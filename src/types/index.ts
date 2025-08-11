@@ -17,6 +17,7 @@ export type Property = {
   description: string;
   createdAt: number;
   documents?: { [id: string]: PropertyDocument };
+  status?: 'ativo' | 'arquivado';
   
   // New fields
   referenceCode: string;

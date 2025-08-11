@@ -26,7 +26,13 @@ export default function PropertyDetailsPage() {
       const propertyRef = ref(db, `properties/${id}`);
       onValue(propertyRef, (snapshot) => {
         if (snapshot.exists()) {
-          setProperty({ id: snapshot.key, ...snapshot.val() });
+          const propertyData = { id: snapshot.key, ...snapshot.val() };
+          // Do not show archived properties on the public site
+          if (propertyData.status === 'arquivado') {
+            setProperty(null);
+          } else {
+            setProperty(propertyData);
+          }
         } else {
           console.log("No data available");
           setProperty(null);

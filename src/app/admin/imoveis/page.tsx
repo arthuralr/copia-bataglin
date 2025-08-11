@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { getDatabase, ref, onValue, remove, get } from 'firebase/database';
+import { getDatabase, ref, onValue, remove, get, update } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import type { Property } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -12,13 +12,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { PlusCircle, Trash2, Pencil } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil, Archive, ArchiveRestore } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export default function AdminPropertiesPage() {
   const [properties, setProperties] = useState<Property[]>([]);
@@ -46,6 +47,23 @@ export default function AdminPropertiesPage() {
 
     return () => unsubscribe();
   }, []);
+
+  const handleArchiveToggle = async (property: Property) => {
+    const newStatus = property.status === 'arquivado' ? 'ativo' : 'arquivado';
+    const db = getDatabase(app);
+    const propertyRef = ref(db, `properties/${property.id}`);
+    
+    try {
+        await update(propertyRef, { status: newStatus });
+        toast({
+            title: `Imóvel ${newStatus === 'arquivado' ? 'Arquivado' : 'Restaurado'}!`,
+            description: `O imóvel agora está ${newStatus === 'arquivado' ? 'oculto no site público' : 'visível no site público'}.`,
+        });
+    } catch (error) {
+        console.error("Erro ao arquivar imóvel:", error);
+        toast({ title: "Erro ao atualizar status", description: "Não foi possível alterar o status do imóvel.", variant: "destructive" });
+    }
+  };
 
   const handleDelete = async (propertyId: string) => {
     if (window.confirm('Tem certeza que deseja excluir este imóvel? Esta ação removerá também todas as imagens e documentos associados e não pode ser desfeita.')) {
@@ -142,6 +160,7 @@ export default function AdminPropertiesPage() {
                     <span className="sr-only">Imagem</span>
                   </TableHead>
                   <TableHead>Referência</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead>Tipo</TableHead>
                    <TableHead className="hidden md:table-cell">Localização</TableHead>
                   <TableHead>Transação</TableHead>
@@ -154,7 +173,7 @@ export default function AdminPropertiesPage() {
               <TableBody>
                 {properties.length > 0 ? (
                   properties.map((prop) => (
-                    <TableRow key={prop.id}>
+                    <TableRow key={prop.id} className={cn(prop.status === 'arquivado' && 'bg-muted/50 hover:bg-muted/80')}>
                        <TableCell className="hidden sm:table-cell">
                         {prop.imageUrls && prop.imageUrls.length > 0 && prop.imageUrls[0].url && (
                           <Image
@@ -167,6 +186,11 @@ export default function AdminPropertiesPage() {
                         )}
                       </TableCell>
                       <TableCell className="font-medium">{prop.referenceCode}</TableCell>
+                       <TableCell>
+                          <Badge variant={prop.status === 'arquivado' ? 'outline' : 'secondary'} className={cn(prop.status === 'arquivado' && 'text-amber-600 border-amber-500/50')}>
+                            {prop.status === 'arquivado' ? 'Arquivado' : 'Ativo'}
+                          </Badge>
+                       </TableCell>
                        <TableCell>{prop.propertyType}</TableCell>
                       <TableCell className="hidden md:table-cell">{prop.neighborhood}, {prop.city}</TableCell>
                        <TableCell>
@@ -187,6 +211,15 @@ export default function AdminPropertiesPage() {
                               aria-haspopup="true"
                               size="icon"
                               variant="ghost"
+                              onClick={() => handleArchiveToggle(prop)}
+                           >
+                            {prop.status === 'arquivado' ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
+                              <span className="sr-only">{prop.status === 'arquivado' ? 'Desarquivar' : 'Arquivar'}</span>
+                           </Button>
+                           <Button
+                              aria-haspopup="true"
+                              size="icon"
+                              variant="ghost"
                               onClick={() => handleDelete(prop.id)}
                            >
                               <Trash2 className="h-4 w-4 text-destructive" />
@@ -198,7 +231,7 @@ export default function AdminPropertiesPage() {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-24 text-center">
+                    <TableCell colSpan={8} className="h-24 text-center">
                       Nenhum imóvel cadastrado.
                     </TableCell>
                   </TableRow>
