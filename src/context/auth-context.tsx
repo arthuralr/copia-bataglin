@@ -71,22 +71,36 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const login = async (email: string, pass: string) => {
     // Special case for the system base admin
     if (email === 'admin@gmail.com' && pass === '12345678') {
-        try {
-            return await signInWithEmailAndPassword(auth, email, pass);
-        } catch (error: any) {
-            if (error.code === 'auth/user-not-found') {
-                // If admin user doesn't exist, create it
-                return await createUserWithEmailAndPassword(auth, email, pass);
-            }
-            throw error;
-        }
+        const adminProfile = {
+            uid: 'admin-special-id',
+            name: 'Admin',
+            email: 'admin@gmail.com',
+            role: 'admin' as const,
+        };
+        setUser({ email: 'admin@gmail.com' } as User); // Mock user object
+        setUserProfile(adminProfile);
+        setLoading(false);
+        return Promise.resolve(); // Bypass Firebase and return a resolved promise
     }
     
-    // For any other user, just attempt to sign in
-    return signInWithEmailAndPassword(auth, email, pass);
+    // For any other user, attempt to sign in or create if not exists.
+    try {
+        return await signInWithEmailAndPassword(auth, email, pass);
+    } catch (error: any) {
+        if (error.code === 'auth/user-not-found') {
+            return await createUserWithEmailAndPassword(auth, email, pass);
+        }
+        throw error;
+    }
   };
 
   const logout = () => {
+     // Handle special admin user logout locally
+    if (user?.email === 'admin@gmail.com' && !user.uid.startsWith('firebase-auth')) {
+        setUser(null);
+        setUserProfile(null);
+        return Promise.resolve();
+    }
     return signOut(auth);
   };
 
