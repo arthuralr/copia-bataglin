@@ -37,6 +37,7 @@ export default function AdminPropertiesPage() {
             id: key,
             ...data[key],
           }))
+          .filter((prop) => prop.status !== 'arquivado')
           .sort((a, b) => b.createdAt - a.createdAt);
         setProperties(propertyList);
       } else {
