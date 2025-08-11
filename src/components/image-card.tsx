@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { X, DollarSign, Home, MapPin } from 'lucide-react';
-import type { Property } from '@/types';
+import type { Property, PropertyImage } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -22,8 +22,16 @@ export function PropertyCard({ property, onDelete, showDelete = false }: Propert
     }
   }
 
+  const getImageUrl = (img: string | PropertyImage): string => {
+    if (typeof img === 'string') {
+        return img;
+    }
+    return img.url;
+  }
+
+
   const mainImage = property.imageUrls && property.imageUrls.length > 0
-    ? property.imageUrls[0].url
+    ? getImageUrl(property.imageUrls[0])
     : 'https://placehold.co/400x400.png'; // Fallback image
 
   return (

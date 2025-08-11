@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { getDatabase, ref, onValue } from 'firebase/database';
 import { app } from '@/lib/firebase';
-import type { Property } from '@/types';
+import type { Property, PropertyImage } from '@/types';
 import Image from 'next/image';
 import { BedDouble, MapPin, Home, DollarSign, Bath, Car, Ruler, Building, Mail, Phone, User } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -35,6 +35,14 @@ export default function PropertyDetailsPage() {
       });
     }
   }, [id]);
+  
+  const getImageUrl = (img: string | PropertyImage): string => {
+    if (typeof img === 'string') {
+        return img;
+    }
+    return img.url;
+  }
+
 
   if (loading) {
     return (
@@ -99,7 +107,7 @@ export default function PropertyDetailsPage() {
                                     <Card>
                                         <CardContent className="flex aspect-[4/3] items-center justify-center p-0 overflow-hidden rounded-lg">
                                         <Image
-                                            src={img.url}
+                                            src={getImageUrl(img)}
                                             alt={`Foto ${index + 1} de ${property.propertyType}`}
                                             width={1200}
                                             height={900}

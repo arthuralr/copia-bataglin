@@ -14,6 +14,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
+import type { PropertyImage as TPropertyImage } from '@/types';
+
 
 interface CarouselImage {
     url: string;
@@ -48,6 +50,14 @@ export default function ManageSitePage() {
   const [savingContacts, setSavingContacts] = useState(false);
 
   const { toast } = useToast();
+  
+  const getImageUrl = (img: string | TPropertyImage): string => {
+    if (typeof img === 'string') {
+        return img;
+    }
+    return img.url;
+  }
+
 
   // Effect for Carousel data
   useEffect(() => {
@@ -65,8 +75,9 @@ export default function ManageSitePage() {
       if (data) {
         Object.keys(data).forEach((key) => {
            if (data[key].imageUrls && Array.isArray(data[key].imageUrls)) {
-                data[key].imageUrls.forEach((url: string) => {
-                    propertyImages.push({ url, source: 'property', id: url });
+                data[key].imageUrls.forEach((img: string | TPropertyImage) => {
+                    const url = getImageUrl(img);
+                    propertyImages.push({ url: url, source: 'property', id: url });
                 });
            }
         });
@@ -174,8 +185,12 @@ export default function ManageSitePage() {
 
       setUploading(true);
 
-      const getSignature = async () => {
-        const response = await fetch('/api/sign-image');
+      const getSignature = async (paramsToSign: object) => {
+        const response = await fetch('/api/sign-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ paramsToSign }),
+        });
         if (!response.ok) {
             throw new Error('Failed to get signature');
         }
@@ -209,7 +224,8 @@ export default function ManageSitePage() {
                   toast({ title: "Arquivo Inválido", description: `O arquivo ${file.name} não é uma imagem.`, variant: "destructive" });
                   continue;
               }
-              const { signature, timestamp } = await getSignature();
+              const timestamp = Math.round((new Date).getTime()/1000);
+              const { signature } = await getSignature({ timestamp });
               const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
               
               const db = getDatabase(app);
