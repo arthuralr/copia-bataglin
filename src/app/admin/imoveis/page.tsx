@@ -26,7 +26,7 @@ export default function AdminPropertiesPage() {
   useEffect(() => {
     const db = getDatabase(app);
     const propertiesRef = ref(db, 'properties');
-    onValue(propertiesRef, (snapshot) => {
+    const unsubscribe = onValue(propertiesRef, (snapshot) => {
       const data = snapshot.val();
       if (data) {
         const propertyList = Object.keys(data)
@@ -41,6 +41,9 @@ export default function AdminPropertiesPage() {
       }
       setLoading(false);
     });
+
+    // Cleanup subscription on component unmount
+    return () => unsubscribe();
   }, []);
 
   const handleDelete = (id: string) => {
