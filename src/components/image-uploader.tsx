@@ -82,10 +82,15 @@ export function PropertyUploader() {
     },
   });
 
-  const getSignature = async () => {
-    const response = await fetch('/api/sign-image');
+  const getSignature = async (paramsToSign: object) => {
+    const response = await fetch('/api/sign-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paramsToSign }),
+    });
     if (!response.ok) {
-        throw new Error('Failed to get signature');
+        const errorText = await response.text();
+        throw new Error(`Failed to get signature: ${errorText}`);
     }
     return response.json();
   }
@@ -129,7 +134,9 @@ export function PropertyUploader() {
             });
             continue;
           }
-          const { signature, timestamp } = await getSignature();
+
+          const timestamp = Math.round(new Date().getTime() / 1000);
+          const { signature } = await getSignature({ timestamp });
           const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
           imageUrls.push(cloudinaryUrl);
       }

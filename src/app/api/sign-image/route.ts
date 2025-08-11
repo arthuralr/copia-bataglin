@@ -21,6 +21,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ signature });
   } catch (error) {
     console.error('Error signing request:', error);
-    return NextResponse.json({ error: 'Failed to sign request' }, { status: 500 });
+    const err = error as Error;
+    return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }

@@ -114,10 +114,15 @@ export function PropertyEditor() {
   }, [propertyId, form, toast, router]);
 
 
-  const getSignature = async () => {
-    const response = await fetch('/api/sign-image');
+  const getSignature = async (paramsToSign: object) => {
+    const response = await fetch('/api/sign-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paramsToSign }),
+    });
     if (!response.ok) {
-        throw new Error('Failed to get signature');
+        const errorText = await response.text();
+        throw new Error(`Failed to get signature: ${errorText}`);
     }
     return response.json();
   }
@@ -154,8 +159,10 @@ export function PropertyEditor() {
 
     try {
         for (const file of Array.from(files)) {
-            const { signature, timestamp } = await getSignature();
-            const { secure_url } = await uploadToCloudinary(file, signature, timestamp, `properties/${propertyId}/documents`);
+            const timestamp = Math.round(new Date().getTime() / 1000);
+            const folder = `properties/${propertyId}/documents`;
+            const { signature } = await getSignature({ timestamp, folder });
+            const { secure_url } = await uploadToCloudinary(file, signature, timestamp, folder);
 
             const db = getDatabase(app);
             const documentsRef = ref(db, `properties/${propertyId}/documents`);
@@ -201,8 +208,10 @@ export function PropertyEditor() {
               toast({ title: "Arquivo Inválido", description: `O arquivo ${file.name} não é uma imagem.`, variant: "destructive" });
               continue;
             }
-            const { signature, timestamp } = await getSignature();
-            const { secure_url } = await uploadToCloudinary(file, signature, timestamp, `properties/${propertyId}/images`);
+            const timestamp = Math.round(new Date().getTime() / 1000);
+            const folder = `properties/${propertyId}/images`;
+            const { signature } = await getSignature({ timestamp, folder });
+            const { secure_url } = await uploadToCloudinary(file, signature, timestamp, folder);
             newImageUrls.push(secure_url);
         }
       }
