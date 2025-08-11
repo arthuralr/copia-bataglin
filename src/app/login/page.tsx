@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,10 +19,8 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function LoginPage() {
-  const { login } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -33,21 +30,10 @@ export default function LoginPage() {
     },
   });
 
-  const onSubmit = async (data: FormValues) => {
+  const onSubmit = (data: FormValues) => {
     setIsLoading(true);
-    try {
-      await login(data.email, data.password);
-      router.push('/admin');
-    } catch (error) {
-      toast({
-        title: 'Erro de Login',
-        description: 'As credenciais estão incorretas. Por favor, tente novamente.',
-        variant: 'destructive',
-      });
-      console.error('Failed to log in', error);
-    } finally {
-      setIsLoading(false);
-    }
+    // Redireciona diretamente para o painel de administração
+    router.push('/admin');
   };
 
   return (
