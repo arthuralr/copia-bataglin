@@ -228,3 +228,5 @@ export default function PropertyDetailsPage() {
     </main>
   );
 }
+
+    
