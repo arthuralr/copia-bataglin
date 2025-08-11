@@ -33,19 +33,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setLoading(true);
       if (user) {
         setUser(user);
-        
-        // Base system user bypasses database check
-        if (user.email === 'admin@gmail.com') {
-          setUserProfile({
-            uid: user.uid,
-            name: 'Admin',
-            email: user.email,
-            role: 'admin',
-          });
-          setLoading(false);
-          return;
-        }
-
         const db = getDatabase(app);
         const userRef = ref(db, `users/${user.uid}`);
         
@@ -81,24 +68,30 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const login = async (email: string, pass: string) => {
+    // Special case for the system base admin
     if (email === 'admin@gmail.com' && pass === '12345678') {
-      try {
-        // Attempt to sign in first
-        return await signInWithEmailAndPassword(auth, email, pass);
-      } catch (error: any) {
-        // If the user does not exist, create it
-        if (error.code === 'auth/user-not-found') {
-          return await createUserWithEmailAndPassword(auth, email, pass);
-        }
-        // For other errors (like wrong password), re-throw the error
-        throw error;
-      }
+      setUser({ email } as User); // Mock user object
+      setUserProfile({
+        uid: 'system-admin',
+        name: 'Admin',
+        email: email,
+        role: 'admin',
+      });
+      setLoading(false);
+      return Promise.resolve(); // Bypass Firebase
     }
+    
     // For any other user, just attempt to sign in
     return signInWithEmailAndPassword(auth, email, pass);
   };
 
   const logout = () => {
+    // If it was the special admin, just clear the state
+    if (user?.email === 'admin@gmail.com' && !user.uid) {
+        setUser(null);
+        setUserProfile(null);
+        return Promise.resolve();
+    }
     return signOut(auth);
   };
 
