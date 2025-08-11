@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { getDatabase, ref, push, serverTimestamp } from "firebase/database";
 import { app } from '@/lib/firebase';
-import type { Property } from '@/types';
+import type { Property, PropertyImage } from '@/types';
 import Link from 'next/link';
 
 const formSchema = z.object({
@@ -95,12 +95,13 @@ export function PropertyUploader() {
     return response.json();
   }
 
-  const uploadToCloudinary = async (file: File, signature: string, timestamp: number): Promise<string> => {
+  const uploadToCloudinary = async (file: File, signature: string, timestamp: number, folder: string): Promise<{secure_url: string, public_id: string}> => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('signature', signature);
     formData.append('timestamp', timestamp.toString());
     formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
+    formData.append('folder', folder);
 
     const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, {
       method: 'POST',
@@ -113,8 +114,7 @@ export function PropertyUploader() {
        throw new Error(`Failed to upload image to Cloudinary: ${errorData.error.message}`);
     }
 
-    const data = await response.json();
-    return data.secure_url;
+    return response.json();
   };
 
   const onSubmit = async (data: FormValues) => {
@@ -124,7 +124,9 @@ export function PropertyUploader() {
     setIsLoading(true);
 
     try {
-      const imageUrls: string[] = [];
+      const imageUrls: PropertyImage[] = [];
+      const folder = `properties/${Date.now()}`; // Unique folder for this property upload
+
       for (const file of Array.from(files)) {
           if (!file.type.startsWith('image/')) {
             toast({
@@ -136,9 +138,9 @@ export function PropertyUploader() {
           }
 
           const timestamp = Math.round(new Date().getTime() / 1000);
-          const { signature } = await getSignature({ timestamp });
-          const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
-          imageUrls.push(cloudinaryUrl);
+          const { signature } = await getSignature({ timestamp, folder });
+          const { secure_url, public_id } = await uploadToCloudinary(file, signature, timestamp, folder);
+          imageUrls.push({ url: secure_url, public_id });
       }
 
       if(imageUrls.length === 0) {

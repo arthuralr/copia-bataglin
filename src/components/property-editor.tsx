@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { getDatabase, ref, update, get, remove as fbRemove, push as fbPush } from "firebase/database";
 import { app } from '@/lib/firebase';
-import type { Property, PropertyDocument } from '@/types';
+import type { Property, PropertyDocument, PropertyImage } from '@/types';
 import { Skeleton } from './ui/skeleton';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -62,7 +62,7 @@ type FormValues = z.infer<typeof formSchema>;
 export function PropertyEditor() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
-  const [existingImages, setExistingImages] = useState<string[]>([]);
+  const [existingImages, setExistingImages] = useState<PropertyImage[]>([]);
   const [documents, setDocuments] = useState<PropertyDocument[]>([]);
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
   const { toast } = useToast();
@@ -148,8 +148,9 @@ export function PropertyEditor() {
     return response.json();
   };
   
-  const handleRemoveImage = (urlToRemove: string) => {
-    setExistingImages(prev => prev.filter(url => url !== urlToRemove));
+  const handleRemoveImage = (imageToRemove: PropertyImage) => {
+    // This just removes from the UI state. The actual deletion happens on form submit.
+    setExistingImages(prev => prev.filter(img => img.url !== imageToRemove.url));
   };
   
   const handleDocumentUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -162,13 +163,14 @@ export function PropertyEditor() {
             const timestamp = Math.round(new Date().getTime() / 1000);
             const folder = `properties/${propertyId}/documents`;
             const { signature } = await getSignature({ timestamp, folder });
-            const { secure_url } = await uploadToCloudinary(file, signature, timestamp, folder);
+            const { secure_url, public_id } = await uploadToCloudinary(file, signature, timestamp, folder);
 
             const db = getDatabase(app);
             const documentsRef = ref(db, `properties/${propertyId}/documents`);
-            const newDocRef = await fbPush(documentsRef, { name: file.name, url: secure_url, createdAt: Date.now() });
+            const newDocData = { name: file.name, url: secure_url, public_id, createdAt: Date.now() };
+            const newDocRef = await fbPush(documentsRef, newDocData);
 
-            setDocuments(prev => [...prev, { id: newDocRef.key!, name: file.name, url: secure_url, createdAt: Date.now() }]);
+            setDocuments(prev => [...prev, { id: newDocRef.key!, ...newDocData }]);
         }
         toast({ title: "Documento(s) enviado(s) com sucesso!" });
     } catch (error) {
@@ -180,13 +182,28 @@ export function PropertyEditor() {
     }
   }
 
-  const handleDocumentDelete = async (docId: string) => {
+  const handleDocumentDelete = async (docToDelete: PropertyDocument) => {
      if (window.confirm('Tem certeza que deseja excluir este documento?')) {
-        const db = getDatabase(app);
-        const docRef = ref(db, `properties/${propertyId}/documents/${docId}`);
+        
         try {
+            // Delete from Cloudinary
+            const response = await fetch('/api/delete-resource', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ publicIds: [docToDelete.public_id] }),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'Falha ao deletar o documento do Cloudinary.');
+            }
+
+            // Delete from Firebase
+            const db = getDatabase(app);
+            const docRef = ref(db, `properties/${propertyId}/documents/${docToDelete.id}`);
             await fbRemove(docRef);
-            setDocuments(prev => prev.filter(doc => doc.id !== docId));
+
+            setDocuments(prev => prev.filter(doc => doc.id !== docToDelete.id));
             toast({ title: 'Documento excluído.' });
         } catch (error) {
             console.error("Failed to delete document:", error);
@@ -201,55 +218,73 @@ export function PropertyEditor() {
     setIsLoading(true);
 
     try {
-      let newImageUrls: string[] = [];
-      if (files && files.length > 0) {
-        for (const file of Array.from(files)) {
-            if (!file.type.startsWith('image/')) {
-              toast({ title: "Arquivo Inválido", description: `O arquivo ${file.name} não é uma imagem.`, variant: "destructive" });
-              continue;
+        // 1. Get current property data to find out which images were removed from UI
+        const db = getDatabase(app);
+        const propertyRef = ref(db, `properties/${propertyId}`);
+        const snapshot = await get(propertyRef);
+        const currentData = snapshot.val() as Property;
+        
+        const imagesToRemove = currentData.imageUrls.filter(
+            (img: PropertyImage) => !existingImages.some(exImg => exImg.url === img.url)
+        );
+
+        if (imagesToRemove.length > 0) {
+            const publicIdsToRemove = imagesToRemove.map((img: PropertyImage) => img.public_id);
+            const deleteResponse = await fetch('/api/delete-resource', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ publicIds: publicIdsToRemove }),
+            });
+            if (!deleteResponse.ok) {
+                 console.warn("Could not delete some images from Cloudinary, proceeding with DB update.");
             }
-            const timestamp = Math.round(new Date().getTime() / 1000);
-            const folder = `properties/${propertyId}/images`;
-            const { signature } = await getSignature({ timestamp, folder });
-            const { secure_url } = await uploadToCloudinary(file, signature, timestamp, folder);
-            newImageUrls.push(secure_url);
         }
-      }
+        
+        // 2. Upload new images
+        let newImageUrls: PropertyImage[] = [];
+        if (files && files.length > 0) {
+            const folder = `properties/${propertyId}/images`;
+            for (const file of Array.from(files)) {
+                if (!file.type.startsWith('image/')) {
+                    toast({ title: "Arquivo Inválido", description: `O arquivo ${file.name} não é uma imagem.`, variant: "destructive" });
+                    continue;
+                }
+                const timestamp = Math.round(new Date().getTime() / 1000);
+                const { signature } = await getSignature({ timestamp, folder });
+                const { secure_url, public_id } = await uploadToCloudinary(file, signature, timestamp, folder);
+                newImageUrls.push({ url: secure_url, public_id });
+            }
+        }
 
-      const finalImageUrls = [...existingImages, ...newImageUrls];
+        const finalImageUrls = [...existingImages, ...newImageUrls];
 
-      if (finalImageUrls.length === 0) {
-        toast({ title: 'Imagens Obrigatórias', description: 'O imóvel deve ter pelo menos uma imagem.', variant: 'destructive' });
-        setIsLoading(false);
-        return;
-      }
+        if (finalImageUrls.length === 0) {
+            toast({ title: 'Imagens Obrigatórias', description: 'O imóvel deve ter pelo menos uma imagem.', variant: 'destructive' });
+            setIsLoading(false);
+            return;
+        }
       
-      const db = getDatabase(app);
-      const propertyRef = ref(db, `properties/${propertyId}`);
-      
-      const existingData = await get(propertyRef).then(snap => snap.val());
-      
-      const sanitizedData = Object.entries(propertyData).reduce((acc, [key, value]) => {
-        acc[key as keyof typeof propertyData] = value === '' || value === undefined ? null : value;
-        return acc;
-      }, {} as { [key: string]: any });
+        const sanitizedData = Object.entries(propertyData).reduce((acc, [key, value]) => {
+            acc[key as keyof typeof propertyData] = value === '' || value === undefined ? null : value;
+            return acc;
+        }, {} as { [key: string]: any });
 
-      const updatedPropertyData = {
-        ...existingData,
-        ...sanitizedData,
-        imageUrls: finalImageUrls,
-        name: `${propertyData.propertyType} em ${propertyData.neighborhood}`,
-        location: `${propertyData.city}, ${propertyData.state}`,
-        rooms: propertyData.bedrooms,
-      };
+        const updatedPropertyData = {
+            ...currentData,
+            ...sanitizedData,
+            imageUrls: finalImageUrls,
+            name: `${propertyData.propertyType} em ${propertyData.neighborhood}`,
+            location: `${propertyData.city}, ${propertyData.state}`,
+            rooms: propertyData.bedrooms,
+        };
 
-      await update(propertyRef, updatedPropertyData);
+        await update(propertyRef, updatedPropertyData);
       
-      toast({
-          title: "Imóvel Atualizado!",
-          description: "As informações do imóvel foram salvas com sucesso.",
-      });
-      router.push('/admin/imoveis');
+        toast({
+            title: "Imóvel Atualizado!",
+            description: "As informações do imóvel foram salvas com sucesso.",
+        });
+        router.push('/admin/imoveis');
 
     } catch (error) {
       console.error('Error updating property:', error);
@@ -455,7 +490,7 @@ export function PropertyEditor() {
                                 <FileIcon className="h-4 w-4"/>
                                 <span className="truncate">{doc.name}</span>
                             </Link>
-                            <Button type="button" variant="ghost" size="icon" onClick={() => handleDocumentDelete(doc.id)} className="h-7 w-7">
+                            <Button type="button" variant="ghost" size="icon" onClick={() => handleDocumentDelete(doc)} className="h-7 w-7">
                                 <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
                         </div>
@@ -466,15 +501,15 @@ export function PropertyEditor() {
             <div className="space-y-4 p-4 border rounded-lg">
                 <h3 className="text-lg font-semibold font-display">Imagens Atuais</h3>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
-                    {existingImages.map(url => (
-                        <div key={url} className="relative group">
-                            <Image src={url} alt="Imagem do imóvel" width={150} height={150} className="rounded-md object-cover aspect-square" />
+                    {existingImages.map(img => (
+                        <div key={img.url} className="relative group">
+                            <Image src={img.url} alt="Imagem do imóvel" width={150} height={150} className="rounded-md object-cover aspect-square" />
                             <Button 
                                 type="button"
                                 variant="destructive" 
                                 size="icon" 
                                 className="absolute -top-2 -right-2 h-7 w-7 rounded-full opacity-0 group-hover:opacity-100"
-                                onClick={() => handleRemoveImage(url)}
+                                onClick={() => handleRemoveImage(img)}
                             >
                                 <X className="h-4 w-4" />
                             </Button>

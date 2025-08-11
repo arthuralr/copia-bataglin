@@ -1,13 +1,19 @@
+export type PropertyImage = {
+  url: string;
+  public_id: string;
+}
+
 export type PropertyDocument = {
   id: string;
   name: string;
   url: string;
+  public_id: string;
   createdAt: number;
 }
 
 export type Property = {
   id: string;
-  imageUrls: string[];
+  imageUrls: PropertyImage[];
   description: string;
   createdAt: number;
   documents?: { [id: string]: PropertyDocument };

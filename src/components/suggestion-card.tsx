@@ -18,7 +18,7 @@ interface SuggestionCardProps {
 export function SuggestionCard({ property, matches, client }: SuggestionCardProps) {
   
   const mainImage = property.imageUrls && property.imageUrls.length > 0
-    ? property.imageUrls[0]
+    ? property.imageUrls[0].url
     : 'https://placehold.co/400x400.png';
 
   const propertyUrl = typeof window !== 'undefined' ? `${window.location.origin}/portal/imoveis/${property.id}` : '';

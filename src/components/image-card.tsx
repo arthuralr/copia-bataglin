@@ -23,7 +23,7 @@ export function PropertyCard({ property, onDelete, showDelete = false }: Propert
   }
 
   const mainImage = property.imageUrls && property.imageUrls.length > 0
-    ? property.imageUrls[0]
+    ? property.imageUrls[0].url
     : 'https://placehold.co/400x400.png'; // Fallback image
 
   return (

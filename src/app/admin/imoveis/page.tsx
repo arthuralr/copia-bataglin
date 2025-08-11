@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { getDatabase, ref, onValue, remove } from 'firebase/database';
+import { getDatabase, ref, onValue, remove, get } from 'firebase/database';
 import { app } from '@/lib/firebase';
 import type { Property } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -18,10 +18,12 @@ import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminPropertiesPage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     const db = getDatabase(app);
@@ -42,15 +44,63 @@ export default function AdminPropertiesPage() {
       setLoading(false);
     });
 
-    // Cleanup subscription on component unmount
     return () => unsubscribe();
   }, []);
 
-  const handleDelete = (id: string) => {
-    if (window.confirm('Tem certeza que deseja excluir este imóvel?')) {
-      const db = getDatabase(app);
-      const propertyRef = ref(db, `properties/${id}`);
-      remove(propertyRef);
+  const handleDelete = async (propertyId: string) => {
+    if (window.confirm('Tem certeza que deseja excluir este imóvel? Esta ação removerá também todas as imagens e documentos associados e não pode ser desfeita.')) {
+        setLoading(true);
+        const db = getDatabase(app);
+        const propertyRef = ref(db, `properties/${propertyId}`);
+
+        try {
+            // 1. Get property data to find resources to delete
+            const snapshot = await get(propertyRef);
+            if (!snapshot.exists()) {
+                toast({ title: "Erro", description: "Imóvel não encontrado.", variant: "destructive" });
+                setLoading(false);
+                return;
+            }
+            const propertyData = snapshot.val() as Property;
+
+            // 2. Collect all public_ids for images and documents
+            const publicIds: string[] = [];
+            if (propertyData.imageUrls) {
+                propertyData.imageUrls.forEach(img => {
+                    if (img.public_id) publicIds.push(img.public_id);
+                });
+            }
+            if (propertyData.documents) {
+                Object.values(propertyData.documents).forEach(doc => {
+                    if (doc.public_id) publicIds.push(doc.public_id);
+                });
+            }
+
+            // 3. Call our backend to delete Cloudinary resources
+            if (publicIds.length > 0) {
+                 const deleteResponse = await fetch('/api/delete-resource', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ publicIds }),
+                });
+
+                if (!deleteResponse.ok) {
+                    const errorData = await deleteResponse.json();
+                    throw new Error(errorData.error || 'Falha ao deletar recursos no Cloudinary.');
+                }
+            }
+           
+
+            // 4. Delete the property from Realtime Database
+            await remove(propertyRef);
+
+            toast({ title: 'Sucesso!', description: 'Imóvel e todos os seus arquivos foram excluídos.' });
+        } catch (error) {
+            console.error("Erro ao excluir imóvel:", error);
+            toast({ title: "Erro ao excluir", description: error instanceof Error ? error.message : "Ocorreu um erro inesperado.", variant: "destructive" });
+        } finally {
+            setLoading(false);
+        }
     }
   };
 
@@ -108,7 +158,7 @@ export default function AdminPropertiesPage() {
                        <TableCell className="hidden sm:table-cell">
                         {prop.imageUrls && prop.imageUrls.length > 0 && (
                           <Image
-                            src={prop.imageUrls[0]}
+                            src={prop.imageUrls[0].url}
                             alt={prop.propertyType || 'Imagem do imóvel'}
                             width={80}
                             height={80}
