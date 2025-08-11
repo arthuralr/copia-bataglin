@@ -86,7 +86,7 @@ export default function PropertyDetailsPage() {
     <main className="container mx-auto py-10 px-4">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-8">
-                <Card className="overflow-hidden">
+                 <Card className="overflow-hidden">
                     <CardHeader className="p-6">
                         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                         <div>
@@ -104,30 +104,25 @@ export default function PropertyDetailsPage() {
                         </div>
                     </CardHeader>
                     {property.imageUrls && property.imageUrls.length > 0 && (
-                        <CardContent className="p-6 pt-0">
-                            <Carousel className="w-full max-w-full mx-auto">
+                        <CardContent className="p-0">
+                           <Carousel className="w-full">
                                 <CarouselContent>
                                     {property.imageUrls.map((img, index) => (
                                     <CarouselItem key={index}>
-                                        <div className="p-1">
-                                            <Card className="overflow-hidden rounded-lg">
-                                                <CardContent className="flex aspect-[4/3] items-center justify-center p-0">
-                                                    <Image
-                                                        src={getImageUrl(img)}
-                                                        alt={`Foto ${index + 1} de ${property.propertyType}`}
-                                                        width={1200}
-                                                        height={900}
-                                                        className="w-full h-full object-cover"
-                                                        priority={index === 0}
-                                                    />
-                                                </CardContent>
-                                            </Card>
+                                        <div className="aspect-[4/3] w-full relative">
+                                            <Image
+                                                src={getImageUrl(img)}
+                                                alt={`Foto ${index + 1} de ${property.propertyType}`}
+                                                fill
+                                                className="w-full h-full object-cover"
+                                                priority={index === 0}
+                                            />
                                         </div>
                                     </CarouselItem>
                                     ))}
                                 </CarouselContent>
-                                <CarouselPrevious className="absolute left-[-50px] top-1/2 -translate-y-1/2" />
-                                <CarouselNext className="absolute right-[-50px] top-1/2 -translate-y-1/2" />
+                                <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-10" />
+                                <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-10" />
                             </Carousel>
                         </CardContent>
                      )}
