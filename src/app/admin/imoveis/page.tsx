@@ -156,7 +156,7 @@ export default function AdminPropertiesPage() {
                   properties.map((prop) => (
                     <TableRow key={prop.id}>
                        <TableCell className="hidden sm:table-cell">
-                        {prop.imageUrls && prop.imageUrls.length > 0 && (
+                        {prop.imageUrls && prop.imageUrls.length > 0 && prop.imageUrls[0].url && (
                           <Image
                             src={prop.imageUrls[0].url}
                             alt={prop.propertyType || 'Imagem do imóvel'}
