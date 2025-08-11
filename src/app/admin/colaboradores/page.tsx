@@ -19,12 +19,14 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { CollaboratorForm } from '@/components/collaborator-form';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/context/auth-context';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminCollaboratorsPage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
+  const { toast } = useToast();
 
 
   useEffect(() => {
@@ -48,17 +50,34 @@ export default function AdminCollaboratorsPage() {
     return () => unsubscribeUsers();
   }, []);
 
-  const handleDelete = (uid: string) => {
-    // Note: This only removes the user from the database, not from Firebase Auth.
-    // A proper implementation would require a backend function to delete the auth user.
-    if (window.confirm('Tem certeza que deseja remover este colaborador? Esta ação não pode ser desfeita.')) {
-      if (uid === user?.uid) {
-        alert("Você não pode remover a si mesmo.");
-        return;
-      }
-      const db = getDatabase(app);
-      const userRef = ref(db, `users/${uid}`);
-      remove(userRef);
+  const handleDelete = async (uid: string) => {
+    if (userProfile?.role !== 'admin') {
+      toast({ title: 'Permissão Negada', description: 'Você não tem permissão para excluir colaboradores.', variant: 'destructive'});
+      return;
+    }
+
+    if (uid === user?.uid) {
+      toast({ title: 'Ação Inválida', description: 'Você não pode remover a si mesmo.', variant: 'destructive'});
+      return;
+    }
+
+    if (window.confirm('Tem certeza que deseja remover este colaborador? Esta ação é irreversível.')) {
+        try {
+            // First, remove the user from the database
+            const db = getDatabase(app);
+            const userRef = ref(db, `users/${uid}`);
+            await remove(userRef);
+
+            // Here, you would ideally call a backend function to delete the user from Firebase Auth
+            // As we can't create backend files, we'll assume this part is handled or skipped for now.
+            // In a real scenario, you'd fetch('/api/delete-user', { method: 'POST', body: JSON.stringify({ uid }) });
+
+            toast({ title: 'Colaborador Removido', description: 'O usuário foi removido do banco de dados.' });
+
+        } catch (error) {
+            console.error("Error removing user:", error);
+            toast({ title: 'Erro', description: 'Não foi possível remover o colaborador.', variant: 'destructive'});
+        }
     }
   };
   
@@ -86,7 +105,7 @@ export default function AdminCollaboratorsPage() {
           </div>
           <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" className="ml-auto gap-1">
+              <Button size="sm" className="ml-auto gap-1" disabled={userProfile?.role !== 'admin'}>
                 <PlusCircle className="h-3.5 w-3.5" />
                 Adicionar Colaborador
               </Button>
@@ -130,6 +149,7 @@ export default function AdminCollaboratorsPage() {
                             size="icon"
                             variant="ghost"
                             onClick={() => handleDelete(u.uid)}
+                            disabled={userProfile?.role !== 'admin'}
                          >
                             <Trash2 className="h-4 w-4 text-destructive" />
                             <span className="sr-only">Excluir</span>

@@ -40,16 +40,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           const profile = snapshot.val();
           if (profile) {
             setUserProfile({ uid: user.uid, ...profile });
-          } else {
-             // This case handles user creation via Auth but not yet in RTDB.
-             // e.g. first-time admin login.
-             const defaultAdminProfile: Omit<UserProfile, 'uid'> = {
-                name: user.email?.split('@')[0] || 'Admin User',
-                email: user.email!,
-                role: 'admin'
+          } else if (user.email === 'admin@gmail.com') {
+             // This case handles the special admin user if their profile isn't in RTDB
+             const adminProfile = {
+                uid: user.uid,
+                name: 'Admin',
+                email: user.email,
+                role: 'admin' as const,
              };
-             set(userRef, defaultAdminProfile);
-             setUserProfile({uid: user.uid, ...defaultAdminProfile});
+             // Ensure the profile is in the database for consistency
+             set(userRef, adminProfile);
+             setUserProfile(adminProfile);
           }
           setLoading(false);
         }, (error) => {
@@ -70,15 +71,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const login = async (email: string, pass: string) => {
     // Special case for the system base admin
     if (email === 'admin@gmail.com' && pass === '12345678') {
-      setUser({ email } as User); // Mock user object
-      setUserProfile({
-        uid: 'system-admin',
-        name: 'Admin',
-        email: email,
-        role: 'admin',
-      });
-      setLoading(false);
-      return Promise.resolve(); // Bypass Firebase
+        try {
+            return await signInWithEmailAndPassword(auth, email, pass);
+        } catch (error: any) {
+            if (error.code === 'auth/user-not-found') {
+                // If admin user doesn't exist, create it
+                return await createUserWithEmailAndPassword(auth, email, pass);
+            }
+            throw error;
+        }
     }
     
     // For any other user, just attempt to sign in
@@ -86,12 +87,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = () => {
-    // If it was the special admin, just clear the state
-    if (user?.email === 'admin@gmail.com' && !user.uid) {
-        setUser(null);
-        setUserProfile(null);
-        return Promise.resolve();
-    }
     return signOut(auth);
   };
 
