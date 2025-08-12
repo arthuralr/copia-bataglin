@@ -28,6 +28,13 @@ export function PropertyCard({ property, onDelete, showDelete = false }: Propert
     }
     return img.url;
   }
+  
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    }).format(value);
+  };
 
 
   const mainImage = property.imageUrls && property.imageUrls.length > 0
@@ -53,7 +60,7 @@ export function PropertyCard({ property, onDelete, showDelete = false }: Propert
                 <p className="text-sm text-white/90 shadow-sm truncate flex items-center gap-2"><MapPin className="h-4 w-4" />{property.neighborhood}, {property.city}</p>
                 <div className="flex items-center gap-1 text-white font-bold mt-2">
                    <DollarSign className="h-4 w-4" />
-                   <span>{property.price.toLocaleString('pt-BR')}</span>
+                   <span>{formatCurrency(property.price)}</span>
                 </div>
             </div>
 

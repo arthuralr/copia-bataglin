@@ -48,6 +48,13 @@ export default function AdminPropertiesPage() {
 
     return () => unsubscribe();
   }, []);
+  
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    }).format(value);
+  };
 
   const handleArchiveToggle = async (property: Property) => {
     const newStatus = property.status === 'arquivado' ? 'ativo' : 'arquivado';
@@ -199,7 +206,7 @@ export default function AdminPropertiesPage() {
                             {prop.transactionType === 'venda' ? 'Venda' : 'Aluguel'}
                           </Badge>
                        </TableCell>
-                      <TableCell>R$ {Number(prop.price).toLocaleString('pt-BR')}</TableCell>
+                      <TableCell>{formatCurrency(prop.price)}</TableCell>
                       <TableCell>
                         <div className='flex gap-2'>
                            <Button asChild aria-haspopup="true" size="icon" variant="ghost">

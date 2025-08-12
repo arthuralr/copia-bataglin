@@ -27,6 +27,13 @@ export function SuggestionCard({ property, matches, client }: SuggestionCardProp
     `Olá ${client.name}, tudo bem? Encontrei um imóvel que pode te interessar. Dê uma olhada: ${propertyUrl}`
   );
   
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    }).format(value);
+  };
+  
   // Remove non-digits from phone number
   const cleanPhoneNumber = client.phone.replace(/\D/g, '');
   const whatsappLink = `https://wa.me/${cleanPhoneNumber}?text=${whatsappMessage}`;
@@ -55,7 +62,7 @@ export function SuggestionCard({ property, matches, client }: SuggestionCardProp
             </p>
              <div className="flex items-center gap-1 text-primary font-bold mb-4">
                <DollarSign className="h-4 w-4" />
-               <span className="text-lg">{property.price.toLocaleString('pt-BR')}</span>
+               <span className="text-lg">{formatCurrency(property.price)}</span>
             </div>
             
             <div>
