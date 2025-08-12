@@ -135,7 +135,7 @@ export default function PropertyDetailsPage() {
                                 <DollarSign className="h-8 w-8 text-primary" />
                                 <div>
                                     <p className="font-semibold">Valor</p>
-                                    <p className="text-muted-foreground">R$ {property.price.toLocaleString('pt-BR')}</p>
+                                    <p className="text-muted-foreground">R$ {Number(property.price).toLocaleString('pt-BR')}</p>
                                 </div>
                             </div>
                                 <div className="flex items-center gap-3 text-lg p-4 border rounded-lg">
@@ -182,8 +182,8 @@ export default function PropertyDetailsPage() {
                         <div className="space-y-3">
                             {property.usefulArea && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><Ruler className="h-5 w-5 text-primary"/>Área Útil</span> <span className="font-semibold">{property.usefulArea} m²</span></div>}
                             {property.totalArea && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><Ruler className="h-5 w-5 text-primary"/>Área Total</span> <span className="font-semibold">{property.totalArea} m²</span></div>}
-                            {property.condoFee && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><Building className="h-5 w-5 text-primary"/>Condomínio</span> <span className="font-semibold">R$ {property.condoFee.toLocaleString('pt-BR')}</span></div>}
-                            {property.iptu && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><DollarSign className="h-5 w-5 text-primary"/>IPTU</span> <span className="font-semibold">R$ {property.iptu.toLocaleString('pt-BR')}</span></div>}
+                            {property.condoFee && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><Building className="h-5 w-5 text-primary"/>Condomínio</span> <span className="font-semibold">R$ {Number(property.condoFee).toLocaleString('pt-BR')}</span></div>}
+                            {property.iptu && <div className="flex justify-between items-center text-lg"><span className="flex items-center gap-2"><DollarSign className="h-5 w-5 text-primary"/>IPTU</span> <span className="font-semibold">R$ {Number(property.iptu).toLocaleString('pt-BR')}</span></div>}
                         </div>
                     </CardContent>
                 </Card>

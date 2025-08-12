@@ -432,13 +432,13 @@ export function PropertyEditor() {
                 <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><DollarSign className="h-5 w-5"/> Valores</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                     <FormField control={form.control} name="price" render={({ field }) => (
-                        <FormItem><FormLabel>Valor de Venda/Aluguel (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 500000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Valor de Venda/Aluguel (R$)</FormLabel><FormControl><Input type="text" placeholder="Ex: 500000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="condoFee" render={({ field }) => (
-                        <FormItem><FormLabel>Condomínio (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 500" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Condomínio (R$)</FormLabel><FormControl><Input type="text" placeholder="Ex: 500" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="iptu" render={({ field }) => (
-                        <FormItem><FormLabel>IPTU (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 150" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>IPTU (R$)</FormLabel><FormControl><Input type="text" placeholder="Ex: 150" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
                     )}/>
                 </div>
             </div>

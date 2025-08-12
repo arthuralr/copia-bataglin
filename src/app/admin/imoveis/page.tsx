@@ -199,7 +199,7 @@ export default function AdminPropertiesPage() {
                             {prop.transactionType === 'venda' ? 'Venda' : 'Aluguel'}
                           </Badge>
                        </TableCell>
-                      <TableCell>R$ {prop.price.toLocaleString('pt-BR')}</TableCell>
+                      <TableCell>R$ {Number(prop.price).toLocaleString('pt-BR')}</TableCell>
                       <TableCell>
                         <div className='flex gap-2'>
                            <Button asChild aria-haspopup="true" size="icon" variant="ghost">
