@@ -201,7 +201,7 @@ export default function PortalHomePage() {
       </section>
 
       <section className="w-full">
-        <div className="text-center">
+         <div className="text-center">
              <div className="container py-12 md:py-20">
                 <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-display mb-4">
                     Nossa Localização
