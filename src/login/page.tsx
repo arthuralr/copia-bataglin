@@ -14,7 +14,7 @@ import { Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Por favor, insira um e-mail válido.' }),
-  password: z.string().min(6, { message: 'A senha deve ter pelo menos 6 caracteres.' }),
+  password: z.string().min(8, { message: 'A senha deve ter pelo menos 8 caracteres.' }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -41,7 +41,7 @@ export default function LoginPage() {
     } catch (error) {
       toast({
         title: 'Erro de Login',
-        description: 'As credenciais estão incorretas. Por favor, tente novamente.',
+        description: 'As credenciais estão incorretas ou o usuário não existe. Por favor, tente novamente.',
         variant: 'destructive',
       });
       console.error('Failed to log in', error);
@@ -80,7 +80,7 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Senha</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="******" {...field} />
+                      <Input type="password" placeholder="********" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

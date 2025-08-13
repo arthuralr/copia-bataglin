@@ -15,12 +15,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     if (!loading && !isAuthenticated) {
       router.push('/login');
     }
-    // Special case for system admin, as it won't have a real user profile from firebase
-     if (!loading && user?.email === 'admin@gmail.com' && !userProfile) {
-        return;
-    }
-
-  }, [isAuthenticated, loading, router, user, userProfile]);
+  }, [isAuthenticated, loading, router]);
 
   if (loading || !isAuthenticated) {
     return (
@@ -31,7 +26,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     )
   }
   
-  if (!userProfile && user?.email !== 'admin@gmail.com') {
+  if (!userProfile) {
      return (
        <div className="flex flex-col items-center justify-center min-h-screen">
          <Skeleton className="h-12 w-1/2 mb-4" />

@@ -1,5 +1,5 @@
 'use client';
-// import { AuthGuard } from '@/components/auth-guard';
+import { AuthGuard } from '@/components/auth-guard';
 import { AdminNav } from '@/components/admin-nav';
 import { AdminHeader } from '@/components/admin-header';
 
@@ -10,7 +10,7 @@ export default function AdminLayout({
 }) {
 
   return (
-    // <AuthGuard>
+    <AuthGuard>
       <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
         <AdminNav />
         <div className="flex flex-col">
@@ -20,6 +20,6 @@ export default function AdminLayout({
           </main>
         </div>
       </div>
-    // </AuthGuard>
+    </AuthGuard>
   );
 }
