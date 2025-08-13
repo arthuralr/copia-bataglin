@@ -58,13 +58,6 @@ export default function PublicPortalLayout({
             data-ai-hint="real estate agent handshake"
           />
           <div className="absolute inset-0 bg-black/70 z-10" />
-          <div className="relative z-20 flex flex-col items-center justify-center h-full text-center text-white p-4">
-              <h2 className="text-4xl font-bold font-display mb-4">Realize o sonho do imóvel próprio</h2>
-              <p className="max-w-2xl text-lg mb-8">Nossa equipe de especialistas está pronta para oferecer o melhor atendimento, com a transparência e a segurança que você merece.</p>
-              <Button asChild size="lg">
-                  <Link href="/portal/contato">Entre em Contato Agora</Link>
-              </Button>
-          </div>
       </section>
 
       <Footer />
