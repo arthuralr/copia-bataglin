@@ -42,7 +42,7 @@ export function Footer() {
 
 
     return (
-        <footer className="bg-background-dark text-white">
+        <footer className="bg-background text-foreground border-t">
             <div className="container mx-auto px-4 py-12">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
                     {/* Coluna 1: Identidade */}
@@ -53,7 +53,7 @@ export function Footer() {
                             bataglin imoveis
                             </h2>
                         </Link>
-                         <p className="text-text-muted text-sm">
+                         <p className="text-muted-foreground text-sm">
                             Conectando pessoas e lares desde 2005.
                         </p>
                         <div className="flex space-x-4">
@@ -66,25 +66,25 @@ export function Footer() {
                                 </div>
                             ) : (
                                 <>
-                                    {contacts?.facebook && <Link href={contacts.facebook} target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Facebook /></Link>}
-                                    {contacts?.instagram && <Link href={contacts.instagram} target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Instagram /></Link>}
-                                    {contacts?.linkedin && <Link href={contacts.linkedin} target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><Linkedin /></Link>}
-                                    {contacts?.whatsapp && <Link href={contacts.whatsapp} target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary"><FaWhatsapp /></Link>}
+                                    {contacts?.facebook && <Link href={contacts.facebook} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><Facebook /></Link>}
+                                    {contacts?.instagram && <Link href={contacts.instagram} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><Instagram /></Link>}
+                                    {contacts?.linkedin && <Link href={contacts.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><Linkedin /></Link>}
+                                    {contacts?.whatsapp && <Link href={contacts.whatsapp} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><FaWhatsapp /></Link>}
                                 </>
                             )}
                         </div>
-                        <p className="font-semibold text-white pt-2">CRECI 27277 J</p>
+                        <p className="font-semibold text-foreground pt-2">CRECI 27277 J</p>
                     </div>
 
                     {/* Coluna 2: Navegação */}
                     <div className="space-y-4">
                         <h3 className="font-display text-lg font-bold">Navegação</h3>
                         <ul className="space-y-2">
-                            <li><Link href="/portal" className="text-text-muted hover:text-primary">Início</Link></li>
-                            <li><Link href="/portal/imoveis" className="text-text-muted hover:text-primary">Imóveis</Link></li>
-                            <li><Link href="/portal/vender" className="text-text-muted hover:text-primary">Anuncie seu Imóvel</Link></li>
-                            <li><Link href="/portal/sobre" className="text-text-muted hover:text-primary">Sobre Nós</Link></li>
-                            <li><Link href="/portal/contato" className="text-text-muted hover:text-primary">Contato</Link></li>
+                            <li><Link href="/portal" className="text-muted-foreground hover:text-primary">Início</Link></li>
+                            <li><Link href="/portal/imoveis" className="text-muted-foreground hover:text-primary">Imóveis</Link></li>
+                            <li><Link href="/portal/vender" className="text-muted-foreground hover:text-primary">Anuncie seu Imóvel</Link></li>
+                            <li><Link href="/portal/sobre" className="text-muted-foreground hover:text-primary">Sobre Nós</Link></li>
+                            <li><Link href="/portal/contato" className="text-muted-foreground hover:text-primary">Contato</Link></li>
                         </ul>
                     </div>
 
@@ -94,23 +94,23 @@ export function Footer() {
                         <ul className="space-y-2">
                             <li className="flex items-start gap-2">
                                 <MapPin className="h-5 w-5 mt-1 text-primary flex-shrink-0"/>
-                                <a href={gmapsUrl} target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-primary">
+                                <a href={gmapsUrl} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">
                                     Av. Gen. Flores da Cunha, 4290 - Vila Bom Principio, Cachoeirinha - RS, 94950-001
                                 </a>
                             </li>
                              <li className="flex items-center gap-2">
                                 <Phone className="h-5 w-5 text-primary"/>
-                                <a href="tel:51985632393" className="text-text-muted hover:text-primary">(51) 98563-2393</a>
+                                <a href="tel:51985632393" className="text-muted-foreground hover:text-primary">(51) 98563-2393</a>
                             </li>
                         </ul>
                     </div>
                 </div>
             </div>
-             <div className="border-t border-border-light/20 mt-8 py-6">
+             <div className="border-t border-border mt-8 py-6">
                 <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-center">
-                    <p className="text-sm text-text-muted">&copy; {currentYear} Bataglin Imóveis. Todos os direitos reservados.</p>
-                    <p className="text-sm text-text-muted">
-                        Desenvolvido por <a href="#" className="text-white hover:text-primary underline">imovel-ia</a>
+                    <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} Bataglin Imóveis. Todos os direitos reservados.</p>
+                    <p className="text-sm text-muted-foreground">
+                        Desenvolvido por <a href="#" className="text-foreground hover:text-primary underline">imovel-ia</a>
                     </p>
                 </div>
             </div>
