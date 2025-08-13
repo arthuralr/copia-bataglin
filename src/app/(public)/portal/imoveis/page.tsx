@@ -1,12 +1,9 @@
 'use client';
 import { PublicGallery } from '@/components/public-gallery';
-import { useSearchParams } from 'next/navigation';
+import { GallerySkeleton } from '@/components/gallery-skeleton';
+import React from 'react';
 
 export default function PropertiesPage() {
-    const searchParams = useSearchParams();
-    const query = searchParams.get('q') || '';
-    const transaction = searchParams.get('transaction') || 'todos';
-
     return (
         <div className="container py-8">
           <div className="flex flex-col items-center space-y-4 text-center mb-12">
@@ -17,11 +14,9 @@ export default function PropertiesPage() {
               Filtre e encontre exatamente o que você procura.
             </p>
           </div>
-          <PublicGallery 
-            showFilters={true} 
-            initialSearchTerm={query}
-            initialTransactionType={transaction}
-          />
+          <React.Suspense fallback={<GallerySkeleton />}>
+            <PublicGallery showFilters={true} />
+          </React.Suspense>
         </div>
     )
 }

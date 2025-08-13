@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { getDatabase, ref, onValue, query, orderByChild, limitToLast } from "firebase/database";
 import { app } from '@/lib/firebase';
 import type { Property } from '@/types';
@@ -14,13 +15,16 @@ import { PropertyFilters, type Filters } from './property-filters';
 interface PublicGalleryProps {
     showFilters?: boolean;
     initialLimit?: number;
-    initialSearchTerm?: string;
-    initialTransactionType?: string;
 }
 
-export function PublicGallery({ showFilters = false, initialLimit, initialSearchTerm = '', initialTransactionType = 'todos' }: PublicGalleryProps) {
+export function PublicGallery({ showFilters = false, initialLimit }: PublicGalleryProps) {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const searchParams = useSearchParams();
+  const initialSearchTerm = searchParams.get('q') || '';
+  const initialTransactionType = searchParams.get('transaction') || 'todos';
+
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [filters, setFilters] = useState<Filters>({
     propertyType: 'todos',
