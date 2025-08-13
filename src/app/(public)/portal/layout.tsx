@@ -48,7 +48,7 @@ export default function PublicPortalLayout({
       <main className="flex-1">{children}</main>
       <WhatsAppButton />
       
-      <section className="relative w-full h-[400px] bg-cover bg-center bg-no-repeat">
+      <section className="relative w-full h-[250px] md:h-[400px] bg-cover bg-center bg-no-repeat">
           <Image
             src="https://gtiweb.site/banner.bataglin.png"
             alt="Atendimento personalizado"
