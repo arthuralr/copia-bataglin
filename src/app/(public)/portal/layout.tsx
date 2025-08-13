@@ -7,6 +7,7 @@ import { Home, Shield } from 'lucide-react';
 import Link from 'next/link';
 import { FaWhatsapp } from 'react-icons/fa';
 import { Footer } from '@/components/footer';
+import Image from 'next/image';
 
 export default function PublicPortalLayout({
   children,
@@ -46,6 +47,26 @@ export default function PublicPortalLayout({
       </header>
       <main className="flex-1">{children}</main>
       <WhatsAppButton />
+      
+      <section className="relative w-full h-[400px] bg-cover bg-center bg-no-repeat">
+          <Image
+            src="https://placehold.co/1920x600.png"
+            alt="Atendimento personalizado"
+            layout="fill"
+            objectFit="cover"
+            className="z-0"
+            data-ai-hint="real estate agent handshake"
+          />
+          <div className="absolute inset-0 bg-black/70 z-10" />
+          <div className="relative z-20 flex flex-col items-center justify-center h-full text-center text-white p-4">
+              <h2 className="text-4xl font-bold font-display mb-4">Realize o sonho do imóvel próprio</h2>
+              <p className="max-w-2xl text-lg mb-8">Nossa equipe de especialistas está pronta para oferecer o melhor atendimento, com a transparência e a segurança que você merece.</p>
+              <Button asChild size="lg">
+                  <Link href="/portal/contato">Entre em Contato Agora</Link>
+              </Button>
+          </div>
+      </section>
+
       <Footer />
        <div className="py-6 md:px-8 md:py-0 border-t">
         <div className="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
