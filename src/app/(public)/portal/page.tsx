@@ -198,15 +198,17 @@ export default function PortalHomePage() {
       </section>
 
       <section className="w-full py-12 md:py-24">
-        <div className="container text-center">
-             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-display mb-4">
-                Nossa Localização
-            </h2>
-            <div className="flex items-center justify-center gap-2 text-muted-foreground text-lg mb-8">
-                <MapPin className="h-5 w-5 text-primary"/>
-                <span>Av. Gen. Flores da Cunha, 4290 - Vila Bom Principio, Cachoeirinha - RS, 94950-001</span>
+        <div className="text-center">
+            <div className="container">
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-display mb-4">
+                    Nossa Localização
+                </h2>
+                <div className="flex items-center justify-center gap-2 text-muted-foreground text-lg mb-8">
+                    <MapPin className="h-5 w-5 text-primary"/>
+                    <span>Av. Gen. Flores da Cunha, 4290 - Vila Bom Principio, Cachoeirinha - RS, 94950-001</span>
+                </div>
             </div>
-            <div className="w-full h-96 rounded-lg overflow-hidden border">
+            <div className="w-full h-96">
                 <iframe
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3458.118941793732!2d-51.09139032488819!3d-29.9184102280287!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9519735d4511d131%3A0x63a3c37367c4a935!2sAv.%20Gen.%20Flores%20da%20Cunha%2C%204290%20-%20Vila%20Bom%20Principio%2C%20Cachoeirinha%20-%20RS%2C%2094950-001!5e0!3m2!1spt-BR!2sbr!4v1721334658097!5m2!1spt-BR!2sbr"
                     width="100%"
