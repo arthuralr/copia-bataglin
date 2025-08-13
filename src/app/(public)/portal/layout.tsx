@@ -50,7 +50,7 @@ export default function PublicPortalLayout({
       
       <section className="relative w-full h-[400px] bg-cover bg-center bg-no-repeat">
           <Image
-            src="https://placehold.co/1920x600.png"
+            src="https://gtiweb.site/banner.bataglin.png"
             alt="Atendimento personalizado"
             layout="fill"
             objectFit="cover"
