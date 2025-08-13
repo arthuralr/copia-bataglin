@@ -1,9 +1,11 @@
-'use client';
 import { PublicGallery } from '@/components/public-gallery';
-import { GallerySkeleton } from '@/components/gallery-skeleton';
-import React from 'react';
 
-export default function PropertiesPage() {
+// This is now a Server Component
+export default function PropertiesPage({
+  searchParams,
+}: {
+  searchParams?: { [key: string]: string | string[] | undefined };
+}) {
     return (
         <div className="container py-8">
           <div className="flex flex-col items-center space-y-4 text-center mb-12">
@@ -14,9 +16,8 @@ export default function PropertiesPage() {
               Filtre e encontre exatamente o que você procura.
             </p>
           </div>
-          <React.Suspense fallback={<GallerySkeleton />}>
-            <PublicGallery showFilters={true} />
-          </React.Suspense>
+          {/* Pass searchParams as a prop to the client component */}
+          <PublicGallery showFilters={true} searchParams={searchParams} />
         </div>
     )
 }

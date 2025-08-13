@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { getDatabase, ref, onValue, query, orderByChild, limitToLast } from "firebase/database";
 import { app } from '@/lib/firebase';
 import type { Property } from '@/types';
@@ -15,15 +14,16 @@ import { PropertyFilters, type Filters } from './property-filters';
 interface PublicGalleryProps {
     showFilters?: boolean;
     initialLimit?: number;
+    searchParams?: { [key: string]: string | string[] | undefined };
 }
 
-export function PublicGallery({ showFilters = false, initialLimit }: PublicGalleryProps) {
+export function PublicGallery({ showFilters = false, initialLimit, searchParams = {} }: PublicGalleryProps) {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const searchParams = useSearchParams();
-  const initialSearchTerm = searchParams.get('q') || '';
-  const initialTransactionType = searchParams.get('transaction') || 'todos';
+  // Get initial values from props instead of hook
+  const initialSearchTerm = (searchParams?.q as string) || '';
+  const initialTransactionType = (searchParams?.transaction as string) || 'todos';
 
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [filters, setFilters] = useState<Filters>({
