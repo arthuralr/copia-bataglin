@@ -9,21 +9,22 @@ import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
 import { PropertyFilters, type Filters } from './property-filters';
+import { useSearchParams } from 'next/navigation';
 
 
 interface PublicGalleryProps {
     showFilters?: boolean;
     initialLimit?: number;
-    searchParams?: { [key: string]: string | string[] | undefined };
 }
 
-export function PublicGallery({ showFilters = false, initialLimit, searchParams = {} }: PublicGalleryProps) {
+export function PublicGallery({ showFilters = false, initialLimit }: PublicGalleryProps) {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
+  const searchParams = useSearchParams();
 
   // Get initial values from props instead of hook
-  const initialSearchTerm = (searchParams?.q as string) || '';
-  const initialTransactionType = (searchParams?.transaction as string) || 'todos';
+  const initialSearchTerm = searchParams.get('q') || '';
+  const initialTransactionType = searchParams.get('transaction') || 'todos';
 
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [filters, setFilters] = useState<Filters>({
@@ -43,7 +44,7 @@ export function PublicGallery({ showFilters = false, initialLimit, searchParams 
         ? query(propertiesRef, orderByChild('createdAt'), limitToLast(initialLimit))
         : query(propertiesRef, orderByChild('createdAt'));
         
-    onValue(propertiesQuery, (snapshot) => {
+    const unsubscribe = onValue(propertiesQuery, (snapshot) => {
       const data = snapshot.val();
       if (data) {
         const propertyList = Object.keys(data).map(key => ({
@@ -56,6 +57,8 @@ export function PublicGallery({ showFilters = false, initialLimit, searchParams 
       }
       setLoading(false);
     });
+
+    return () => unsubscribe();
   }, [initialLimit]);
 
   const filteredProperties = useMemo(() => {
