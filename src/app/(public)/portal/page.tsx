@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ArrowRight, FileCheck, Handshake, Home, FilePenLine, FileText, Scale, Gavel, FileSearch, LandPlot, Building, Briefcase, Award, MapPin } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { ServiceLeadForm } from '@/components/service-lead-form';
+import { GallerySkeleton } from '@/components/gallery-skeleton';
 
 export default function PortalHomePage() {
     
@@ -126,7 +127,9 @@ export default function PortalHomePage() {
                     Confira as últimas novidades em nosso portfólio.
                 </p>
             </div>
-            <PublicGallery showFilters={false} initialLimit={6} />
+            <Suspense fallback={<GallerySkeleton />}>
+                <PublicGallery showFilters={false} initialLimit={6} />
+            </Suspense>
              <div className="text-center mt-12">
                 <Button asChild variant="outline" size="lg">
                     <Link href="/portal/imoveis">
