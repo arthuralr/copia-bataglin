@@ -150,7 +150,7 @@ export default function PortalHomePage() {
                     <DialogTrigger asChild key={index}>
                         <div 
                             onClick={() => handleServiceClick(service.title)}
-                            className="flex flex-col items-start text-left p-6 bg-background rounded-lg shadow-md hover:shadow-xl hover:scale-105 transition-all duration-300 cursor-pointer"
+                            className="flex flex-col items-start text-left p-6 bg-background rounded-lg hover:shadow-xl hover:scale-105 transition-all duration-300 cursor-pointer border"
                         >
                             <div className="bg-primary/10 p-3 rounded-full mb-4">
                             <service.icon className="h-8 w-8 text-primary" />
@@ -199,7 +199,7 @@ export default function PortalHomePage() {
 
       <section className="w-full">
         <div className="text-center">
-            <div className="container py-12 md:py-20">
+             <div className="container py-12 md:py-20">
                 <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-display mb-4">
                     Nossa Localização
                 </h2>
