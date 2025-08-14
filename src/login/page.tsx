@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -20,7 +20,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -33,6 +33,12 @@ export default function LoginPage() {
     },
   });
 
+  useEffect(() => {
+    if (!authLoading && user) {
+        router.push('/admin');
+    }
+  }, [user, authLoading, router]);
+
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
     try {
@@ -41,7 +47,7 @@ export default function LoginPage() {
     } catch (error) {
       toast({
         title: 'Erro de Login',
-        description: 'As credenciais estão incorretas ou o usuário não existe. Por favor, tente novamente.',
+        description: 'As credenciais estão incorretas. Por favor, tente novamente.',
         variant: 'destructive',
       });
       console.error('Failed to log in', error);

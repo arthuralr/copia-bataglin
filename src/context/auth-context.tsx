@@ -33,31 +33,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setLoading(true);
       if (user) {
         setUser(user);
+        // Simplified profile for hardcoded user
+        const hardcodedProfile: UserProfile = {
+            uid: user.uid,
+            name: 'Admin Bataglin',
+            email: user.email!,
+            role: 'admin',
+        };
+        setUserProfile(hardcodedProfile);
+        
+        // Ensure profile exists in DB for other parts of the app if needed, but don't block loading
         const db = getDatabase(app);
         const userRef = ref(db, `users/${user.uid}`);
-        
-        onValue(userRef, (snapshot) => {
-          const profile = snapshot.val();
-          if (profile) {
-            setUserProfile({ uid: user.uid, ...profile });
-          } else if (user.email === 'admin@gmail.com') {
-             // This case handles the special admin user if their profile isn't in RTDB
-             const adminProfile = {
-                uid: user.uid,
-                name: 'Admin',
-                email: user.email,
-                role: 'admin' as const,
-             };
-             // Ensure the profile is in the database for consistency
-             set(userRef, adminProfile);
-             setUserProfile(adminProfile);
-          }
-          setLoading(false);
-        }, (error) => {
-            console.error("Error fetching user profile:", error);
-            setLoading(false);
-        });
+        set(userRef, hardcodedProfile);
 
+        setLoading(false);
       } else {
         setUser(null);
         setUserProfile(null);
@@ -69,27 +59,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const login = async (email: string, pass: string) => {
-    // Special case for the system base admin
-    if (email === 'admin@gmail.com' && pass === '12345678') {
+    setLoading(true);
+    // Hardcoded user check
+    if (email === 'admbataglin@gmail.com' && pass === '12345678') {
         try {
-            return await signInWithEmailAndPassword(auth, email, pass);
+            // We still use Firebase Auth to get a valid session `user` object
+            const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+            return userCredential;
         } catch (error: any) {
             if (error.code === 'auth/user-not-found') {
+                // If the user doesn't exist in Firebase Auth, create it.
                 return await createUserWithEmailAndPassword(auth, email, pass);
             }
+            // For other errors (like wrong password), re-throw
+            setLoading(false);
             throw error;
         }
-    }
-    
-    // For any other user, attempt to sign in or create if not exists.
-    try {
-        return await signInWithEmailAndPassword(auth, email, pass);
-    } catch (error: any) {
-        if (error.code === 'auth/user-not-found') {
-            // This case should ideally be handled by the admin panel, but as a fallback:
-            throw new Error("Usuário não encontrado. Peça para um administrador criar sua conta.");
-        }
-        throw error;
+    } else {
+        setLoading(false);
+        // Throw an error for any other credentials
+        throw new Error("Invalid credentials");
     }
   };
 
