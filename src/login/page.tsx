@@ -39,21 +39,23 @@ export default function LoginPage() {
     }
   }, [user, authLoading, router]);
 
-  const onSubmit = async (data: FormValues) => {
+  const onSubmit = (data: FormValues) => {
     setIsLoading(true);
-    try {
-      await login(data.email, data.password);
-      router.push('/admin');
-    } catch (error) {
-      toast({
-        title: 'Erro de Login',
-        description: 'As credenciais estão incorretas. Por favor, tente novamente.',
-        variant: 'destructive',
+    login(data.email, data.password)
+      .then(() => {
+        router.push('/admin');
+      })
+      .catch((error) => {
+        toast({
+          title: 'Erro de Login',
+          description: 'As credenciais estão incorretas. Por favor, tente novamente.',
+          variant: 'destructive',
+        });
+        console.error('Failed to log in', error);
+      })
+      .finally(() => {
+         setIsLoading(false);
       });
-      console.error('Failed to log in', error);
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   return (
