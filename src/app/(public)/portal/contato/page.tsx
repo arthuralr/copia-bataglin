@@ -27,7 +27,7 @@ export default function ContactPage() {
                             </div>
                              <div className="flex items-center gap-4">
                                 <Mail className="h-6 w-6 text-primary"/>
-                                <span>contato@bataglinimoveis.com.br</span>
+                                <span>pb.assessoriaimobiliaria@gmail.com</span>
                             </div>
                         </div>
                          <div className="w-full h-80 rounded-lg overflow-hidden">
