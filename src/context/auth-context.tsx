@@ -56,7 +56,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setLoading(true);
     return new Promise((resolve, reject) => {
         setTimeout(() => {
-            if (email === 'admbataglin@gmail.com' && pass === 'Bat@glin263494') {
+            const adminEmail = process.env.ADMIN_EMAIL;
+            const adminPass = process.env.ADMIN_PASS;
+
+            if (email === adminEmail && pass === adminPass) {
                 setUser(FAKE_ADMIN_USER);
                 setUserProfile(FAKE_ADMIN_PROFILE);
                 setLoading(false);
