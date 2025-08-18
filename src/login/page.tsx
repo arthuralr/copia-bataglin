@@ -48,7 +48,7 @@ export default function LoginPage() {
       .catch((error) => {
         toast({
           title: 'Erro de Login',
-          description: 'As credenciais estão incorretas. Por favor, tente novamente.',
+          description: error.message || 'As credenciais estão incorretas. Por favor, tente novamente.',
           variant: 'destructive',
         });
         console.error('Failed to log in', error);
@@ -94,8 +94,8 @@ export default function LoginPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={isLoading} className="w-full">
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button type="submit" disabled={isLoading || authLoading} className="w-full">
+                {(isLoading || authLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Entrar
               </Button>
             </form>

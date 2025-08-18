@@ -1,9 +1,10 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { User, signOut } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { User, signOut, signInWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
+import { app, auth } from '@/lib/firebase';
 import type { UserProfile } from '@/types';
+import { getDatabase, ref, get } from 'firebase/database';
 
 interface AuthContextType {
   user: User | null;
@@ -27,56 +28,59 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const loggedInUser = localStorage.getItem('loggedInUser');
-      if (loggedInUser) {
-        const { user, userProfile } = JSON.parse(loggedInUser);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
         setUser(user);
-        setUserProfile(userProfile);
+        const db = getDatabase(app);
+        const userRef = ref(db, `users/${user.uid}`);
+        const snapshot = await get(userRef);
+        if (snapshot.exists()) {
+          setUserProfile({ uid: user.uid, ...snapshot.val() });
+        } else {
+           // Handle case where user exists in Auth but not in DB
+           setUserProfile(null);
+        }
+      } else {
+        setUser(null);
+        setUserProfile(null);
       }
-    } catch (error) {
-        console.error("Failed to parse user from localStorage", error);
-        localStorage.removeItem('loggedInUser');
-    }
-    setLoading(false);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
-  const login = (email: string, pass: string): Promise<void> => {
-    return new Promise((resolve, reject) => {
-      setLoading(true);
-      if (email === 'admbataglin@gmail.com' && pass === '12345678') {
-        const adminProfile: UserProfile = {
-          uid: 'hardcoded-admin-uid',
-          name: 'Admin Padrão',
-          email: 'admbataglin@gmail.com',
-          role: 'admin',
-        };
-        const simulatedUser = { uid: adminProfile.uid, email: adminProfile.email } as User;
+  const login = async (email: string, pass: string): Promise<void> => {
+    setLoading(true);
+    try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+        const loggedInUser = userCredential.user;
         
-        setUser(simulatedUser);
-        setUserProfile(adminProfile);
-        
-        try {
-          localStorage.setItem('loggedInUser', JSON.stringify({ user: simulatedUser, userProfile: adminProfile }));
-        } catch (error) {
-          console.error("Failed to set user in localStorage", error);
-        }
+        const db = getDatabase(app);
+        const userRef = ref(db, `users/${loggedInUser.uid}`);
+        const snapshot = await get(userRef);
 
+        if (snapshot.exists()) {
+            setUser(loggedInUser);
+            setUserProfile({ uid: loggedInUser.uid, ...snapshot.val() });
+        } else {
+            // If user has auth but no profile in DB, treat as error
+            await signOut(auth);
+            throw new Error("Perfil de usuário não encontrado no banco de dados.");
+        }
+    } catch (error) {
+        console.error("Login failed:", error);
+        throw new Error('Credenciais incorretas ou usuário não encontrado.');
+    } finally {
         setLoading(false);
-        resolve();
-      } else {
-        setLoading(false);
-        reject(new Error('Credenciais incorretas'));
-      }
-    });
+    }
   };
 
   const logout = async (): Promise<void> => {
-    setUser(null);
-    setUserProfile(null);
     try {
-      localStorage.removeItem('loggedInUser');
-      await signOut(auth); // Still sign out from firebase if a session exists
+      await signOut(auth);
+      setUser(null);
+      setUserProfile(null);
     } catch (err) {
       console.error("Logout error", err);
     }
