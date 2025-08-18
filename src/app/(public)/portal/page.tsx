@@ -208,7 +208,7 @@ export default function PortalHomePage() {
                 </h2>
                 <div className="flex items-center justify-center gap-2 text-muted-foreground text-lg mb-8">
                     <MapPin className="h-5 w-5 text-primary"/>
-                    <span>Av. Gen. Flores da Cunha, 4290 - Vila Bom Principio, Cachoeirinha - RS, 94950-001</span>
+                    <span>Av. Gen. Flores da Cunha, 4290 - Vila Bom Principio, Cachoeirinha - RS</span>
                 </div>
             </div>
             <div className="w-full h-96">
