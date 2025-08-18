@@ -149,15 +149,23 @@ export default function AdminPropertiesPage() {
         <CardHeader>
           <div className="flex justify-between items-start gap-4">
               <div>
-                <CardTitle>Imóveis</CardTitle>
-                <CardDescription>Gerencie todos os seus imóveis cadastrados.</CardDescription>
+                <CardTitle>Imóveis Ativos</CardTitle>
+                <CardDescription>Gerencie todos os seus imóveis cadastrados e visíveis no site.</CardDescription>
               </div>
-              <Button asChild size="sm" className="ml-auto gap-1">
-                  <Link href="/admin/imoveis/adicionar">
-                      <PlusCircle className="h-3.5 w-3.5" />
-                      Adicionar Imóvel
-                  </Link>
-              </Button>
+              <div className="flex gap-2">
+                <Button asChild size="sm" variant="outline" className="ml-auto gap-1">
+                    <Link href="/admin/imoveis/arquivados">
+                        <Archive className="h-3.5 w-3.5" />
+                        Ver Arquivados
+                    </Link>
+                </Button>
+                <Button asChild size="sm" className="gap-1">
+                    <Link href="/admin/imoveis/adicionar">
+                        <PlusCircle className="h-3.5 w-3.5" />
+                        Adicionar Imóvel
+                    </Link>
+                </Button>
+              </div>
           </div>
         </CardHeader>
         <CardContent>
@@ -195,7 +203,7 @@ export default function AdminPropertiesPage() {
                       </TableCell>
                       <TableCell className="font-medium">{prop.referenceCode}</TableCell>
                        <TableCell>
-                          <Badge variant={prop.status === 'arquivado' ? 'outline' : 'secondary'} className={cn(prop.status === 'arquivado' && 'text-amber-600 border-amber-500/50')}>
+                          <Badge variant={prop.status === 'arquivado' ? 'outline' : 'secondary'} className={cn(prop.status === 'arquivado' && 'text-amber-600 border-amber-500/50', 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20')}>
                             {prop.status === 'arquivado' ? 'Arquivado' : 'Ativo'}
                           </Badge>
                        </TableCell>
