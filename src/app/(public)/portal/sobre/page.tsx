@@ -19,7 +19,7 @@ export default function AboutUsPage() {
                         </div>
                         <div className="w-full">
                            <Image 
-                             src="https://placehold.co/600x400.png"
+                             src="https://bataglinimoveis.com.br/bataglin.jpeg"
                              alt="Escritório da Bataglin Imóveis"
                              width={600}
                              height={400}

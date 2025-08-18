@@ -27,6 +27,12 @@ const nextConfig: NextConfig = {
         hostname: 'gtiweb.site',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'bataglinimoveis.com.br',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
