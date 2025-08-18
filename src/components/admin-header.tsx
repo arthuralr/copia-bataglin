@@ -79,7 +79,6 @@ export function AdminHeader() {
     { href: '/admin/agenda', label: 'Agenda', icon: Calendar },
     { href: '/admin/financeiro', label: 'Financeiro', icon: DollarSign },
     { href: '/admin/relatorios', label: 'Relatórios', icon: BarChart3 },
-    { href: '/admin/colaboradores', label: 'Colaboradores', icon: Users2, adminOnly: true },
     { href: '/admin/site', label: 'Site', icon: Settings },
   ].filter(item => !item.adminOnly || userProfile?.role === 'admin');
 

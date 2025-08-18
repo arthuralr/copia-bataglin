@@ -14,7 +14,7 @@ import { Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Por favor, insira um e-mail válido.' }),
-  password: z.string().min(8, { message: 'A senha deve ter pelo menos 8 caracteres.' }),
+  password: z.string().min(1, { message: 'A senha é obrigatória.' }),
 });
 
 type FormValues = z.infer<typeof formSchema>;

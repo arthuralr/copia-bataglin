@@ -15,8 +15,6 @@ import {
 import { PlusCircle, Trash2, Shield, User as UserIcon } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
-import { CollaboratorForm } from '@/components/collaborator-form';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
@@ -24,62 +22,18 @@ import { useToast } from '@/hooks/use-toast';
 export default function AdminCollaboratorsPage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const { user, userProfile } = useAuth();
   const { toast } = useToast();
 
 
   useEffect(() => {
-    const db = getDatabase(app);
-    const usersRef = ref(db, 'users');
-
-    const unsubscribeUsers = onValue(usersRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        const userList = Object.keys(data).map((key) => ({
-          uid: key,
-          ...data[key],
-        }));
-        setUsers(userList);
-      } else {
-        setUsers([]);
-      }
-      setLoading(false);
-    });
-
-    return () => unsubscribeUsers();
-  }, []);
-
-  const handleDelete = async (uid: string) => {
-    if (userProfile?.role !== 'admin') {
-      toast({ title: 'Permissão Negada', description: 'Você não tem permissão para excluir colaboradores.', variant: 'destructive'});
-      return;
+    // Since this is a hardcoded user, we just display the mock profile
+    if (userProfile) {
+        setUsers([userProfile]);
     }
+    setLoading(false);
+  }, [userProfile]);
 
-    if (uid === user?.uid) {
-      toast({ title: 'Ação Inválida', description: 'Você não pode remover a si mesmo.', variant: 'destructive'});
-      return;
-    }
-
-    if (window.confirm('Tem certeza que deseja remover este colaborador? Esta ação é irreversível.')) {
-        try {
-            // First, remove the user from the database
-            const db = getDatabase(app);
-            const userRef = ref(db, `users/${uid}`);
-            await remove(userRef);
-
-            // Here, you would ideally call a backend function to delete the user from Firebase Auth
-            // As we can't create backend files, we'll assume this part is handled or skipped for now.
-            // In a real scenario, you'd fetch('/api/delete-user', { method: 'POST', body: JSON.stringify({ uid }) });
-
-            toast({ title: 'Colaborador Removido', description: 'O usuário foi removido do banco de dados.' });
-
-        } catch (error) {
-            console.error("Error removing user:", error);
-            toast({ title: 'Erro', description: 'Não foi possível remover o colaborador.', variant: 'destructive'});
-        }
-    }
-  };
   
   if (loading) {
     return (
@@ -103,17 +57,6 @@ export default function AdminCollaboratorsPage() {
             <CardTitle>Colaboradores</CardTitle>
             <CardDescription>Gerencie os usuários e suas permissões.</CardDescription>
           </div>
-          <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="ml-auto gap-1" disabled={userProfile?.role !== 'admin'}>
-                <PlusCircle className="h-3.5 w-3.5" />
-                Adicionar Colaborador
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <CollaboratorForm onFinished={() => setIsModalOpen(false)} />
-            </DialogContent>
-          </Dialog>
         </div>
       </CardHeader>
       <CardContent>
@@ -143,19 +86,7 @@ export default function AdminCollaboratorsPage() {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div className='flex gap-2'>
-                      {user?.uid !== u.uid && (
-                         <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => handleDelete(u.uid)}
-                            disabled={userProfile?.role !== 'admin'}
-                         >
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                            <span className="sr-only">Excluir</span>
-                         </Button>
-                      )}
-                    </div>
+                    {/* Actions are disabled in single user mode */}
                   </TableCell>
                 </TableRow>
               ))

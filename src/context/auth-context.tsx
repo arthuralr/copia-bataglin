@@ -1,10 +1,11 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { User, signOut, signInWithEmailAndPassword, onAuthStateChanged, createUserWithEmailAndPassword } from 'firebase/auth';
-import { app, auth } from '@/lib/firebase';
+import { User } from 'firebase/auth'; // Keep type for compatibility
 import type { UserProfile } from '@/types';
-import { getDatabase, ref, get, set } from 'firebase/database';
+import { useRouter } from 'next/navigation';
+import useLocalStorage from '@/hooks/use-local-storage';
+
 
 interface AuthContextType {
   user: User | null;
@@ -22,88 +23,56 @@ const AuthContext = createContext<AuthContextType>({
   logout: async () => {},
 });
 
+const FAKE_ADMIN_USER = {
+    uid: 'admin-user-uid',
+    email: 'admbataglin@gmail.com',
+    displayName: 'Admin Bataglin',
+} as User;
+
+const FAKE_ADMIN_PROFILE: UserProfile = {
+    uid: 'admin-user-uid',
+    name: 'Admin',
+    email: 'admbataglin@gmail.com',
+    role: 'admin',
+};
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [user, setUser] = useLocalStorage<User | null>('auth-user', null);
+  const [userProfile, setUserProfile] = useLocalStorage<UserProfile | null>('auth-user-profile', null);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
+
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
+    // Simulate auth check
+    if (user && userProfile) {
         setUser(user);
-        const db = getDatabase(app);
-        const userRef = ref(db, `users/${user.uid}`);
-        const snapshot = await get(userRef);
-        if (snapshot.exists()) {
-          setUserProfile({ uid: user.uid, ...snapshot.val() });
-        } else {
-           // Handle case where user exists in Auth but not in DB
-           setUserProfile(null);
-        }
-      } else {
-        setUser(null);
-        setUserProfile(null);
-      }
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
+        setUserProfile(userProfile);
+    }
+    setLoading(false);
   }, []);
-
+  
   const login = async (email: string, pass: string): Promise<void> => {
     setLoading(true);
-    try {
-        const userCredential = await signInWithEmailAndPassword(auth, email, pass);
-        const loggedInUser = userCredential.user;
-        
-        const db = getDatabase(app);
-        const userRef = ref(db, `users/${loggedInUser.uid}`);
-        const snapshot = await get(userRef);
-
-        if (snapshot.exists()) {
-            setUser(loggedInUser);
-            setUserProfile({ uid: loggedInUser.uid, ...snapshot.val() });
-        } else {
-            // If user has auth but no profile in DB, treat as error
-            await signOut(auth);
-            throw new Error("Perfil de usuário não encontrado no banco de dados.");
-        }
-    } catch (error: any) {
-        // Special case: If admin login fails, try to create the admin user once.
-        if (error.code === 'auth/user-not-found' && email === 'admbataglin@gmail.com') {
-          try {
-            const adminCredential = await createUserWithEmailAndPassword(auth, email, pass);
-            const adminUser = adminCredential.user;
-            const db = getDatabase(app);
-            const userRef = ref(db, `users/${adminUser.uid}`);
-            const adminProfile: Omit<UserProfile, 'uid'> = { name: 'Admin', email, role: 'admin'};
-            await set(userRef, adminProfile);
-            setUser(adminUser);
-            setUserProfile({ uid: adminUser.uid, ...adminProfile});
-            return; // Successfully created and logged in
-          } catch (creationError) {
-             console.error("Admin user creation failed:", creationError);
-             throw new Error('Falha ao criar o usuário administrador inicial.');
-          } finally {
-            setLoading(false);
-          }
-        }
-        
-        console.error("Login failed:", error);
-        throw new Error('Credenciais incorretas ou usuário não encontrado.');
-    } finally {
-        setLoading(false);
-    }
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (email === 'admbataglin@gmail.com' && pass === 'Bat@glin263494') {
+                setUser(FAKE_ADMIN_USER);
+                setUserProfile(FAKE_ADMIN_PROFILE);
+                setLoading(false);
+                resolve();
+            } else {
+                setLoading(false);
+                reject(new Error('Credenciais incorretas ou usuário não encontrado.'));
+            }
+        }, 500); // Simulate network delay
+    });
   };
 
   const logout = async (): Promise<void> => {
-    try {
-      await signOut(auth);
-      setUser(null);
-      setUserProfile(null);
-    } catch (err) {
-      console.error("Logout error", err);
-    }
+    setUser(null);
+    setUserProfile(null);
+    router.push('/login');
   };
 
   return (
