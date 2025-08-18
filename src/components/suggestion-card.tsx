@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { DollarSign, Home, MapPin, CheckCircle2, MessageSquare } from 'lucide-react';
-import type { Property, Client } from '@/types';
+import type { Property, Client, PropertyImage } from '@/types';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -17,9 +17,14 @@ interface SuggestionCardProps {
 
 export function SuggestionCard({ property, matches, client }: SuggestionCardProps) {
   
+  const getImageUrl = (img: string | PropertyImage): string => {
+    if (typeof img === 'string') return img;
+    return img.url;
+  }
+
   const mainImage = property.imageUrls && property.imageUrls.length > 0
-    ? property.imageUrls[0].url
-    : 'https://placehold.co/400x400.png';
+    ? getImageUrl(property.imageUrls[0])
+    : 'https://placehold.co/400x300.png';
 
   const propertyUrl = typeof window !== 'undefined' ? `${window.location.origin}/portal/imoveis/${property.id}` : '';
 
