@@ -38,6 +38,7 @@ import { app } from '@/lib/firebase';
 import type { Client } from '@/types';
 import { Badge } from './ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
+import { ThemeToggle } from './theme-toggle';
 
 export function AdminHeader() {
   const { logout, userProfile } = useAuth();
@@ -150,6 +151,8 @@ export function AdminHeader() {
             )}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <ThemeToggle />
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
