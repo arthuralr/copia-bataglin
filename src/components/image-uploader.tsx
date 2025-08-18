@@ -14,7 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { getDatabase, ref, push, serverTimestamp } from "firebase/database";
 import { app } from '@/lib/firebase';
-import type { Property } from '@/types';
+import type { Property, PropertyImage } from '@/types';
+import Link from 'next/link';
 
 const formSchema = z.object({
   // Identificação
@@ -81,20 +82,26 @@ export function PropertyUploader() {
     },
   });
 
-  const getSignature = async () => {
-    const response = await fetch('/api/sign-image');
+  const getSignature = async (paramsToSign: object) => {
+    const response = await fetch('/api/sign-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paramsToSign }),
+    });
     if (!response.ok) {
-        throw new Error('Failed to get signature');
+        const errorText = await response.text();
+        throw new Error(`Failed to get signature: ${errorText}`);
     }
     return response.json();
   }
 
-  const uploadToCloudinary = async (file: File, signature: string, timestamp: number): Promise<string> => {
+  const uploadToCloudinary = async (file: File, signature: string, timestamp: number, folder: string): Promise<{secure_url: string, public_id: string}> => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('signature', signature);
     formData.append('timestamp', timestamp.toString());
     formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
+    formData.append('folder', folder);
 
     const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, {
       method: 'POST',
@@ -107,8 +114,7 @@ export function PropertyUploader() {
        throw new Error(`Failed to upload image to Cloudinary: ${errorData.error.message}`);
     }
 
-    const data = await response.json();
-    return data.secure_url;
+    return response.json();
   };
 
   const onSubmit = async (data: FormValues) => {
@@ -118,7 +124,9 @@ export function PropertyUploader() {
     setIsLoading(true);
 
     try {
-      const imageUrls: string[] = [];
+      const imageUrls: PropertyImage[] = [];
+      const folder = `properties/${Date.now()}`; // Unique folder for this property upload
+
       for (const file of Array.from(files)) {
           if (!file.type.startsWith('image/')) {
             toast({
@@ -128,9 +136,11 @@ export function PropertyUploader() {
             });
             continue;
           }
-          const { signature, timestamp } = await getSignature();
-          const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
-          imageUrls.push(cloudinaryUrl);
+
+          const timestamp = Math.round(new Date().getTime() / 1000);
+          const { signature } = await getSignature({ timestamp, folder });
+          const { secure_url, public_id } = await uploadToCloudinary(file, signature, timestamp, folder);
+          imageUrls.push({ url: secure_url, public_id });
       }
 
       if(imageUrls.length === 0) {
@@ -145,9 +155,14 @@ export function PropertyUploader() {
       
       const db = getDatabase(app);
       const propertiesRef = ref(db, 'properties');
+
+      const sanitizedData = Object.entries(propertyData).reduce((acc, [key, value]) => {
+        acc[key as keyof typeof propertyData] = value === '' || value === undefined ? null : value;
+        return acc;
+      }, {} as { [key: string]: any });
       
-      const newProperty: Omit<Property, 'id' | 'createdAt'> & { createdAt: any, zipCode?: string } = {
-        ...propertyData,
+      const newProperty: Omit<Property, 'id' | 'createdAt'> & { createdAt: any } = {
+        ...sanitizedData,
         imageUrls: imageUrls,
         createdAt: serverTimestamp(),
         // Support for old fields for compatibility
@@ -179,7 +194,7 @@ export function PropertyUploader() {
   return (
     <Card className="w-full max-w-4xl mx-auto">
       <CardHeader>
-        <CardTitle className="text-center font-headline text-3xl">Adicionar Novo Imóvel</CardTitle>
+        <CardTitle className="text-center font-display text-3xl">Adicionar Novo Imóvel</CardTitle>
         <CardDescription className="text-center">Preencha todos os campos para cadastrar uma nova propriedade.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -188,7 +203,7 @@ export function PropertyUploader() {
 
             {/* Identificação do Imóvel */}
             <div className="space-y-4">
-              <h3 className="text-xl font-semibold flex items-center gap-2"><Building className="h-5 w-5"/> Identificação do Imóvel</h3>
+              <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><Building className="h-5 w-5"/> Identificação do Imóvel</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                 <FormField control={form.control} name="referenceCode" render={({ field }) => (
                   <FormItem>
@@ -229,7 +244,7 @@ export function PropertyUploader() {
 
             {/* Localização */}
             <div className="space-y-4">
-              <h3 className="text-xl font-semibold flex items-center gap-2"><MapPin className="h-5 w-5"/> Localização</h3>
+              <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><MapPin className="h-5 w-5"/> Localização</h3>
               <div className="p-4 border rounded-lg space-y-4">
                 <FormField control={form.control} name="address" render={({ field }) => (
                   <FormItem>
@@ -272,28 +287,39 @@ export function PropertyUploader() {
                         <FormItem><FormLabel>Longitude</FormLabel><FormControl><Input type="number" step="any" placeholder="Ex: -46.6333" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )}/>
                 </div>
+                <div className="space-y-2 pt-2">
+                    <Button asChild variant="link" className="p-0 h-auto">
+                        <Link href="https://www.google.com/maps" target="_blank">
+                            <MapPin className="mr-2 h-4 w-4"/>
+                            Encontrar Coordenadas no Google Maps
+                        </Link>
+                    </Button>
+                    <p className="text-xs text-muted-foreground">
+                        Dica: No Google Maps, procure o endereço, clique com o botão direito do mouse no local exato e o primeiro item que aparece no menu são as coordenadas. É só clicar nelas para copiar.
+                    </p>
+                </div>
               </div>
             </div>
             
             {/* Preços */}
             <div className="space-y-4">
-                <h3 className="text-xl font-semibold flex items-center gap-2"><DollarSign className="h-5 w-5"/> Valores</h3>
+                <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><DollarSign className="h-5 w-5"/> Valores</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                     <FormField control={form.control} name="price" render={({ field }) => (
-                        <FormItem><FormLabel>Valor de Venda/Aluguel (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 500000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Valor de Venda/Aluguel (R$)</FormLabel><FormControl><Input type="text" placeholder="Ex: 500000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="condoFee" render={({ field }) => (
-                        <FormItem><FormLabel>Condomínio (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 500" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Condomínio (R$)</FormLabel><FormControl><Input type="text" placeholder="Ex: 500" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="iptu" render={({ field }) => (
-                        <FormItem><FormLabel>IPTU (R$)</FormLabel><FormControl><Input type="number" placeholder="Ex: 150" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>IPTU (R$)</FormLabel><FormControl><Input type="text" placeholder="Ex: 150" {...field} value={field.value ?? ''}/></FormControl><FormMessage /></FormItem>
                     )}/>
                 </div>
             </div>
 
             {/* Características e Descrição */}
             <div className="space-y-4">
-                <h3 className="text-xl font-semibold flex items-center gap-2"><Home className="h-5 w-5"/> Características</h3>
+                <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><Home className="h-5 w-5"/> Características</h3>
                 <div className="p-4 border rounded-lg space-y-4">
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="totalArea" render={({ field }) => (
@@ -326,7 +352,7 @@ export function PropertyUploader() {
 
              {/* Informações de Contato */}
             <div className="space-y-4">
-                <h3 className="text-xl font-semibold flex items-center gap-2"><User className="h-5 w-5"/> Contato Responsável</h3>
+                <h3 className="text-xl font-semibold flex items-center gap-2 font-display"><User className="h-5 w-5"/> Contato Responsável</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                     <FormField control={form.control} name="realtorName" render={({ field }) => (
                         <FormItem><FormLabel>Nome do Corretor</FormLabel><FormControl><Input placeholder="Ex: João Silva" {...field} /></FormControl><FormMessage /></FormItem>

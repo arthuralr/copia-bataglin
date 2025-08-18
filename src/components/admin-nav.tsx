@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign, Lightbulb, Trello } from 'lucide-react';
+import { Home, Package, Settings, LogOut, Users, Calendar, Target, DollarSign, Lightbulb, Trello, BarChart3, Users2, Archive } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/auth-context';
 import { cn } from '@/lib/utils';
@@ -12,7 +12,7 @@ import type { Client } from '@/types';
 
 export function AdminNav() {
   const pathname = usePathname();
-  const { logout } = useAuth();
+  const { logout, userProfile } = useAuth();
   const router = useRouter();
   const [newLeadsCount, setNewLeadsCount] = useState(0);
 
@@ -48,8 +48,18 @@ export function AdminNav() {
     { href: '/admin/sugestoes', label: 'Sugestões', icon: Lightbulb },
     { href: '/admin/agenda', label: 'Agenda', icon: Calendar },
     { href: '/admin/financeiro', label: 'Financeiro', icon: DollarSign },
+    { href: '/admin/relatorios', label: 'Relatórios', icon: BarChart3 },
     { href: '/admin/site', label: 'Site', icon: Settings },
   ];
+  
+  const filteredNavItems = navItems.filter(item => {
+    return !item.adminOnly || userProfile?.role === 'admin';
+  });
+  
+  const isActive = (href: string) => {
+      if (href === '/admin') return pathname === href;
+      return pathname.startsWith(href);
+  }
 
   return (
     <div className="hidden border-r bg-background md:block">
@@ -62,14 +72,13 @@ export function AdminNav() {
         </div>
         <div className="flex-1">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-            {navItems.map((item) => (
+            {filteredNavItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
                 className={cn(
                   'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
-                  pathname.startsWith(item.href) && item.href !== '/admin' && 'bg-muted text-primary',
-                  pathname === '/admin' && item.href === '/admin' && 'bg-muted text-primary'
+                  isActive(item.href) && 'bg-muted text-primary'
                 )}
               >
                 <item.icon className="h-4 w-4" />
@@ -81,6 +90,16 @@ export function AdminNav() {
                 )}
               </Link>
             ))}
+             <Link
+                href="/admin/imoveis/arquivados"
+                className={cn(
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
+                  isActive('/admin/imoveis/arquivados') && 'bg-muted text-primary'
+                )}
+              >
+                <Archive className="h-4 w-4" />
+                Arquivados
+              </Link>
           </nav>
         </div>
         <div className="mt-auto p-4">

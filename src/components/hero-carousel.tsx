@@ -3,13 +3,10 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { getDatabase, ref, onValue } from 'firebase/database';
 import { app } from '@/lib/firebase';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from '@/components/ui/carousel';
 import { Skeleton } from './ui/skeleton';
 import Autoplay from "embla-carousel-autoplay"
@@ -32,8 +29,8 @@ export function HeroCarousel() {
       } else {
         // Fallback images if none are configured in the DB
         setImageUrls([
-            'https://placehold.co/1600x900.png',
-            'https://placehold.co/1600x900.png',
+            'https://placehold.co/1920x1080.png',
+            'https://placehold.co/1920x1080.png',
         ]);
       }
       setLoading(false);
@@ -50,14 +47,14 @@ export function HeroCarousel() {
   return (
     <Carousel
         plugins={[plugin.current]}
-        className="w-full h-full absolute inset-0"
+        className="w-full h-full"
         onMouseEnter={plugin.current.stop}
         onMouseLeave={plugin.current.reset}
         opts={{ loop: true }}
     >
         <CarouselContent className="-ml-0 h-full">
         {imageUrls.map((url, index) => (
-            <CarouselItem key={index} className="pl-0">
+            <CarouselItem key={index} className="pl-0 relative">
                 <Image
                     src={url}
                     alt={`Imagem de fundo ${index + 1}`}

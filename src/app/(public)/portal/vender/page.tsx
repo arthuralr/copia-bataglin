@@ -7,7 +7,7 @@ export default function SellPage() {
             <div className="container px-4 md:px-6">
                 <div className="grid gap-10 lg:grid-cols-2 lg:gap-16 items-center">
                     <div className="space-y-4">
-                        <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
+                        <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-display">
                             Anuncie Seu Imóvel Conosco
                         </h1>
                         <p className="max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
@@ -24,6 +24,8 @@ export default function SellPage() {
                        <LeadForm 
                           formTitle="Quero Anunciar Meu Imóvel"
                           formDescription="Preencha o formulário e nossa equipe entrará em contato para uma avaliação."
+                          interestType="Anunciar Imóvel"
+                          source="Página de Anúncio"
                        />
                     </div>
                 </div>

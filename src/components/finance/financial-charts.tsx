@@ -31,17 +31,23 @@ export function FinancialCharts({ transactions, loading }: FinancialChartsProps)
     const expenseByCategory = transactions
         .filter(t => t.type === 'expense')
         .reduce((acc, t) => {
-            if (!acc[t.categoryId]) {
-                acc[t.categoryId] = 0;
+            const categoryName = t.categoryId; // You'd ideally map ID to name here
+            if (!acc[categoryName]) {
+                acc[categoryName] = 0;
             }
-            acc[t.categoryId] += t.amount;
+            acc[categoryName] += t.amount;
             return acc;
         }, {} as Record<string, number>);
 
     const pieData = Object.keys(expenseByCategory).map(key => ({
-        name: key, // In a real app, you'd look up the category name
+        name: key,
         value: expenseByCategory[key]
     }));
+    
+    const formatCurrencyForTooltip = (value: number) => {
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+    };
+
 
     if (loading) {
         return (
@@ -67,8 +73,8 @@ export function FinancialCharts({ transactions, loading }: FinancialChartsProps)
                         <BarChart data={chartData}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                            <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `R$${value}`} />
-                            <Tooltip formatter={(value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)} />
+                            <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `R$${value/1000}k`} />
+                            <Tooltip formatter={formatCurrencyForTooltip} />
                             <Legend />
                             <Bar dataKey="income" fill="hsl(var(--primary))" name="Receita" radius={[4, 4, 0, 0]} />
                             <Bar dataKey="expense" fill="hsl(var(--destructive))" name="Despesa" radius={[4, 4, 0, 0]} />
@@ -95,7 +101,7 @@ export function FinancialCharts({ transactions, loading }: FinancialChartsProps)
                                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                 ))}
                             </Pie>
-                            <Tooltip formatter={(value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)} />
+                            <Tooltip formatter={formatCurrencyForTooltip} />
                              <Legend />
                         </PieChart>
                     </ResponsiveContainer>

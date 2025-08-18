@@ -18,6 +18,7 @@ const formSchema = z.object({
   name: z.string().min(2, "O nome é obrigatório."),
   phone: z.string().min(10, "Formato de telefone inválido.").max(15, "Formato de telefone inválido."),
   email: z.string().email("Formato de e-mail inválido."),
+  birthDate: z.string().optional(),
   message: z.string().optional(),
 });
 
@@ -26,15 +27,19 @@ type FormValues = z.infer<typeof formSchema>;
 interface LeadFormProps {
     propertyId?: string;
     propertyReference?: string;
+    interestType?: string;
     formTitle?: string;
     formDescription?: string;
+    source?: string;
 }
 
 export function LeadForm({ 
     propertyId, 
     propertyReference,
+    interestType,
     formTitle = 'Tenho Interesse!',
-    formDescription = 'Deixe seus dados para receber mais informações sobre este imóvel.' 
+    formDescription = 'Deixe seus dados para receber mais informações sobre este imóvel.',
+    source,
 }: LeadFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -46,6 +51,7 @@ export function LeadForm({
       name: '',
       phone: '',
       email: '',
+      birthDate: '',
       message: '',
     },
   });
@@ -65,6 +71,9 @@ export function LeadForm({
 
     if (propertyId) newLead.interestPropertyId = propertyId;
     if (propertyReference) newLead.interestPropertyReference = propertyReference;
+    if (interestType) newLead.interestService = interestType;
+    if (source) newLead.source = source;
+
 
     try {
       await push(clientsRef, newLead);
@@ -106,9 +115,8 @@ export function LeadForm({
                         name="name"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Nome Completo</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Seu nome" {...field} />
+                                    <Input placeholder="Nome Completo" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -119,9 +127,8 @@ export function LeadForm({
                         name="phone"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Telefone / WhatsApp</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="(XX) XXXXX-XXXX" {...field} />
+                                    <Input placeholder="Telefone / WhatsApp" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -132,9 +139,20 @@ export function LeadForm({
                         name="email"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>E-mail</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="seu@email.com" {...field} />
+                                    <Input placeholder="E-mail" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="birthDate"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormControl>
+                                    <Input type="date" placeholder="Data de Nascimento" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

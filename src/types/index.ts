@@ -1,8 +1,23 @@
+export type PropertyImage = {
+  url: string;
+  public_id: string;
+}
+
+export type PropertyDocument = {
+  id: string;
+  name: string;
+  url: string;
+  public_id: string;
+  createdAt: number;
+}
+
 export type Property = {
   id: string;
-  imageUrls: string[];
+  imageUrls: PropertyImage[];
   description: string;
   createdAt: number;
+  documents?: { [id: string]: PropertyDocument };
+  status?: 'ativo' | 'arquivado';
   
   // New fields
   referenceCode: string;
@@ -50,6 +65,8 @@ export type Client = {
   lead?: boolean;
   viewed?: boolean;
   pipelineStatus?: string;
+  source?: string;
+  birthDate?: string;
   // New interest fields
   interestType?: 'casa' | 'apartamento' | 'terreno' | '';
   interestBedrooms?: number;
@@ -58,6 +75,7 @@ export type Client = {
   interestPropertyReference?: string;
   interestMinPrice?: number;
   interestMaxPrice?: number;
+  interestService?: string;
 }
 
 export type Event = {
@@ -88,4 +106,11 @@ export type Category = {
     id: string;
     name: string;
     type: 'income' | 'expense';
+}
+
+export type UserProfile = {
+    uid: string;
+    name: string;
+    email: string;
+    role: 'admin' | 'colaborador';
 }

@@ -7,12 +7,15 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Save, Upload, Trash2, Instagram, MessageCircle, Facebook } from 'lucide-react';
+import { Loader2, Save, Upload, Trash2, Instagram, MessageCircle, Facebook, Eye, Linkedin } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Label } from '@/components/ui/label';
+import Link from 'next/link';
+import type { PropertyImage as TPropertyImage } from '@/types';
+
 
 interface CarouselImage {
     url: string;
@@ -24,6 +27,7 @@ interface SiteContacts {
     instagram: string;
     whatsapp: string;
     facebook: string;
+    linkedin: string;
 }
 
 
@@ -37,10 +41,23 @@ export default function ManageSitePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Contacts States
-  const [contacts, setContacts] = useState<SiteContacts>({ instagram: '', whatsapp: '', facebook: '' });
+  const [contacts, setContacts] = useState<SiteContacts>({ 
+    instagram: 'https://www.instagram.com/paulo.bataglin_assessoria/', 
+    whatsapp: 'https://wa.me/5551985632393', 
+    facebook: 'https://www.facebook.com/paulobataglinconsultoriamobiliaria', 
+    linkedin: 'https://www.linkedin.com/in/paulo-bataglin-8a1928152/?originalSubdomain=br' 
+  });
   const [savingContacts, setSavingContacts] = useState(false);
 
   const { toast } = useToast();
+  
+  const getImageUrl = (img: string | TPropertyImage): string => {
+    if (typeof img === 'string') {
+        return img;
+    }
+    return img.url;
+  }
+
 
   // Effect for Carousel data
   useEffect(() => {
@@ -58,8 +75,9 @@ export default function ManageSitePage() {
       if (data) {
         Object.keys(data).forEach((key) => {
            if (data[key].imageUrls && Array.isArray(data[key].imageUrls)) {
-                data[key].imageUrls.forEach((url: string) => {
-                    propertyImages.push({ url, source: 'property', id: url });
+                data[key].imageUrls.forEach((img: string | TPropertyImage) => {
+                    const url = getImageUrl(img);
+                    propertyImages.push({ url: url, source: 'property', id: url });
                 });
            }
         });
@@ -86,10 +104,10 @@ export default function ManageSitePage() {
       }
     }));
     
-    // Fetch contacts
+    // Fetch contacts and merge with defaults
     get(contactsRef).then((snapshot) => {
         if (snapshot.exists()) {
-            setContacts(snapshot.val());
+            setContacts(prev => ({ ...prev, ...snapshot.val() }));
         }
     });
 
@@ -161,47 +179,53 @@ export default function ManageSitePage() {
   };
 
 
-  const getSignature = async () => {
-    const response = await fetch('/api/sign-image');
-    if (!response.ok) {
-        throw new Error('Failed to get signature');
-    }
-    return response.json();
-  }
-
-  const uploadToCloudinary = async (file: File, signature: string, timestamp: number): Promise<string> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('signature', signature);
-    formData.append('timestamp', timestamp.toString());
-    formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
-
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, {
-      method: 'POST',
-      body: formData,
-    });
-
-    if (!response.ok) {
-       const errorData = await response.json();
-       throw new Error(`Failed to upload image: ${errorData.error.message}`);
-    }
-
-    const data = await response.json();
-    return data.secure_url;
-  };
-
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
       const files = event.target.files;
       if (!files || files.length === 0) return;
 
       setUploading(true);
+
+      const getSignature = async (paramsToSign: object) => {
+        const response = await fetch('/api/sign-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ paramsToSign }),
+        });
+        if (!response.ok) {
+            throw new Error('Failed to get signature');
+        }
+        return response.json();
+      }
+
+      const uploadToCloudinary = async (file: File, signature: string, timestamp: number): Promise<string> => {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('signature', signature);
+        formData.append('timestamp', timestamp.toString());
+        formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
+
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(`Failed to upload image: ${errorData.error.message}`);
+        }
+
+        const data = await response.json();
+        return data.secure_url;
+      };
+
       try {
           for (const file of Array.from(files)) {
               if (!file.type.startsWith('image/')) {
                   toast({ title: "Arquivo Inválido", description: `O arquivo ${file.name} não é uma imagem.`, variant: "destructive" });
                   continue;
               }
-              const { signature, timestamp } = await getSignature();
+              const timestamp = Math.round((new Date).getTime()/1000);
+              const { signature } = await getSignature({ timestamp });
               const cloudinaryUrl = await uploadToCloudinary(file, signature, timestamp);
               
               const db = getDatabase(app);
@@ -246,6 +270,12 @@ export default function ManageSitePage() {
     <div className="space-y-6">
        <div className="flex justify-between items-center">
         <h1 className="text-lg font-semibold md:text-2xl">Configurações do Site</h1>
+        <Button asChild>
+            <Link href="/portal" target="_blank">
+                <Eye className="mr-2 h-4 w-4" />
+                Ver Site
+            </Link>
+        </Button>
       </div>
       
       <Tabs defaultValue="carousel">
@@ -365,6 +395,10 @@ export default function ManageSitePage() {
                      <div className="space-y-2">
                         <Label htmlFor="facebook" className='flex items-center gap-2'><Facebook className='h-4 w-4'/>Facebook</Label>
                         <Input id="facebook" name="facebook" placeholder="https://facebook.com/sua_pagina" value={contacts.facebook} onChange={handleContactChange} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="linkedin" className='flex items-center gap-2'><Linkedin className='h-4 w-4'/>LinkedIn</Label>
+                        <Input id="linkedin" name="linkedin" placeholder="https://linkedin.com/in/seu_usuario" value={contacts.linkedin} onChange={handleContactChange} />
                     </div>
                 </CardContent>
             </Card>

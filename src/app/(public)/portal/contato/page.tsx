@@ -9,7 +9,7 @@ export default function ContactPage() {
                 <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
                     <div className="space-y-6">
                         <div className="space-y-2">
-                             <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl font-headline">
+                             <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl font-display">
                                 Entre em Contato
                             </h1>
                             <p className="max-w-[600px] text-muted-foreground md:text-xl/relaxed">
@@ -19,20 +19,20 @@ export default function ContactPage() {
                         <div className="space-y-4 text-lg">
                             <div className="flex items-center gap-4">
                                 <MapPin className="h-6 w-6 text-primary"/>
-                                <span>Av. Principal, 123 - Centro, Cidade, Estado</span>
+                                <span>Av. Gen. Flores da Cunha, 4290 - Vila Bom Principio, Cachoeirinha - RS</span>
                             </div>
                             <div className="flex items-center gap-4">
                                 <Phone className="h-6 w-6 text-primary"/>
-                                <span>(11) 1234-5678</span>
+                                <span>(51) 98563-2393</span>
                             </div>
                              <div className="flex items-center gap-4">
                                 <Mail className="h-6 w-6 text-primary"/>
-                                <span>contato@bataglinimoveis.com.br</span>
+                                <span>pb.assessoriaimobiliaria@gmail.com</span>
                             </div>
                         </div>
                          <div className="w-full h-80 rounded-lg overflow-hidden">
                              <iframe 
-                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3657.14589136214!2d-46.656571584406!3d-23.56309936754384!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ce59c8da0aa315%3A0x4a3ec193a50514f0!2sAv.%20Paulista%2C%20S%C3%A3o%20Paulo%20-%20SP!5e0!3m2!1spt-BR!2sbr!4v1672500000000!5m2!1spt-BR!2sbr" 
+                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3458.118941793732!2d-51.09139032488819!3d-29.9184102280287!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9519735d4511d131%3A0x63a3c37367c4a935!2sAv.%20Gen.%20Flores%20da%20Cunha%2C%204290%20-%20Vila%20Bom%20Principio%2C%20Cachoeirinha%20-%20RS%2C%2094950-001!5e0!3m2!1spt-BR!2sbr!4v1721334658097!5m2!1spt-BR!2sbr" 
                                 width="100%" 
                                 height="100%" 
                                 style={{border:0}} 
@@ -46,6 +46,7 @@ export default function ContactPage() {
                         <LeadForm 
                             formTitle="Fale Conosco"
                             formDescription="Tem alguma dúvida ou precisa de ajuda? Preencha o formulário e retornaremos o mais breve possível."
+                            source="Página de Contato"
                         />
                     </div>
                 </div>
