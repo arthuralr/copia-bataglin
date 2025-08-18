@@ -28,15 +28,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     try {
-      const loggedInUser = sessionStorage.getItem('loggedInUser');
+      const loggedInUser = localStorage.getItem('loggedInUser');
       if (loggedInUser) {
         const { user, userProfile } = JSON.parse(loggedInUser);
         setUser(user);
         setUserProfile(userProfile);
       }
     } catch (error) {
-        console.error("Failed to parse user from sessionStorage", error);
-        sessionStorage.removeItem('loggedInUser');
+        console.error("Failed to parse user from localStorage", error);
+        localStorage.removeItem('loggedInUser');
     }
     setLoading(false);
   }, []);
@@ -57,9 +57,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUserProfile(adminProfile);
         
         try {
-          sessionStorage.setItem('loggedInUser', JSON.stringify({ user: simulatedUser, userProfile: adminProfile }));
+          localStorage.setItem('loggedInUser', JSON.stringify({ user: simulatedUser, userProfile: adminProfile }));
         } catch (error) {
-          console.error("Failed to set user in sessionStorage", error);
+          console.error("Failed to set user in localStorage", error);
         }
 
         setLoading(false);
@@ -75,7 +75,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
     setUserProfile(null);
     try {
-      sessionStorage.removeItem('loggedInUser');
+      localStorage.removeItem('loggedInUser');
       await signOut(auth); // Still sign out from firebase if a session exists
     } catch (err) {
       console.error("Logout error", err);
