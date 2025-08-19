@@ -25,14 +25,14 @@ const AuthContext = createContext<AuthContextType>({
 
 const FAKE_ADMIN_USER = {
     uid: 'admin-user-uid',
-    email: 'admbataglin@gmail.com',
+    email: process.env.NEXT_PUBLIC_ADMIN_EMAIL,
     displayName: 'Admin Bataglin',
 } as User;
 
 const FAKE_ADMIN_PROFILE: UserProfile = {
     uid: 'admin-user-uid',
     name: 'Admin',
-    email: 'admbataglin@gmail.com',
+    email: process.env.NEXT_PUBLIC_ADMIN_EMAIL!,
     role: 'admin',
 };
 
@@ -50,16 +50,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUserProfile(userProfile);
     }
     setLoading(false);
-  }, [user, userProfile]);
+  }, []);
   
   const login = async (email: string, pass: string): Promise<void> => {
     setLoading(true);
     return new Promise((resolve, reject) => {
         setTimeout(() => {
-            const adminEmail = process.env.ADMIN_EMAIL;
-            const adminPass = process.env.ADMIN_PASSWORD;
-
-            if (email === adminEmail && pass === adminPass) {
+            if (email === process.env.NEXT_PUBLIC_ADMIN_EMAIL && pass === process.env.NEXT_PUBLIC_ADMIN_PASSWORD) {
                 setUser(FAKE_ADMIN_USER);
                 setUserProfile(FAKE_ADMIN_PROFILE);
                 setLoading(false);
