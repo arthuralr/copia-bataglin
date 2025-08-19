@@ -19,7 +19,7 @@ export default function ContactPage() {
                         <div className="space-y-4 text-lg">
                             <div className="flex items-center gap-4">
                                 <MapPin className="h-6 w-6 text-primary"/>
-                                <span>Av. Gen. Flores da Cunha, 4290 - Vila Bom Principio, Cachoeirinha - RS</span>
+                                <span>Av. Gen. Flores da Cunha, 4290 - Vila Bom Principio,, Cachoeirinha - RS</span>
                             </div>
                             <div className="flex items-center gap-4">
                                 <Phone className="h-6 w-6 text-primary"/>
